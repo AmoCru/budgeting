@@ -16,6 +16,7 @@ const buildDir = path.join(__dirname, 'build');
 const entryPath = path.join(sourceDir, 'index.js');
 
 const { NODE_ENV = 'production' } = process.env;
+const publicPath = process.env.PUBLIC_PATH || '/';
 
 module.exports = require('./webpack.config.base')({
   mode: 'production',
@@ -28,7 +29,7 @@ module.exports = require('./webpack.config.base')({
   output: {
     filename: '[name]-[hash:4].js',
     chunkFilename: '[name]-[chunkhash:4].js',
-    publicPath: '/',
+    publicPath,
   },
 
   optimization: {
@@ -82,10 +83,14 @@ module.exports = require('./webpack.config.base')({
       {
         from: path.join(__dirname, 'public'),
         to: path.join(buildDir, 'static'),
-        ignore: '_redirects',
+        ignore: ['_redirects', '.nojekyll'],
       },
       {
         from: path.join(__dirname, 'public', '_redirects'),
+        to: buildDir,
+      },
+      {
+        from: path.join(__dirname, 'public', '.nojekyll'),
         to: buildDir,
       },
     ]),

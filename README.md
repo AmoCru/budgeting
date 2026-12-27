@@ -150,6 +150,18 @@ The app was built using these aweseome technologies
 - `npm run flow` - run flow type checking
 - `npm run update-types` - update flow library definitions
 
+## GitHub Pages
+
+The production build supports GitHub Pages project sites. The `pages.yml` workflow builds the app with hash routing and deploys it from `master`.
+
+To verify the project-pages build locally for this repository:
+
+```bash
+PUBLIC_PATH=/budgeting/ npm run build
+```
+
+Enable **GitHub Actions** as the Pages source in the repository settings. Pushes to `master` then deploy the app to `https://<owner>.github.io/<repository>/`.
+
 ## Honorary Mentions
 
 - Thanks to [React experts at Modus Create](https://moduscreate.com), particularly [Tim Eagan](https://twitter.com/TimothyEagan), [Jason Malfatto](https://twitter.com/jmalfatto), [Brice Mason](https://twitter.com/bricemason), and [Esteban Las](https://twitter.com/elas78) for infinite amounts of experience poured into this app
