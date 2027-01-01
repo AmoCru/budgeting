@@ -109,9 +109,16 @@
 
   .nav {
     order: 3;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     width: 100%;
     margin-left: 0;
-    justify-content: center;
+  }
+
+  .navLink {
+    min-height: 44px;
+    padding: 10px 8px;
+    text-align: center;
   }
 
   .actions {

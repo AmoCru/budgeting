@@ -4,13 +4,12 @@ import { connect } from 'react-redux';
 import { Switch, Route, Redirect } from 'react-router-dom';
 
 import ErrorBoundary from 'components/ErrorBoundary';
+import AppError from 'components/AppError';
 import Header from 'components/Header';
 import Budget from 'routes/Budget';
 import Reports from 'routes/Reports';
 import Settings from 'containers/Settings';
 import './style.scss';
-
-const AppError = React.lazy(() => import('components/AppError' /* webpackChunkName: "error-msg" */));
 
 const AppContent = () => (
   <ErrorBoundary fallbackComponent={AppError}>

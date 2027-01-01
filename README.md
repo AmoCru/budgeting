@@ -165,6 +165,10 @@ Transactions, envelope limits, and appointments are saved in browser local stora
 
 The app defaults to French, euros (`EUR`), the `fr-FR` locale, and the `Europe/Paris` timezone. Use **Settings** to change the language, currency, locale, or timezone. Settings are saved in browser local storage under `budgetapp-settings`.
 
+## Mobile and offline behavior
+
+The app uses hash routing and dynamic viewport units for mobile browsers. The service worker precaches application assets without a catch-all runtime cache and registers with `updateViaCache: 'none'` so updates are not hidden by stale cached content.
+
 ## GitHub Pages
 
 The production build supports GitHub Pages project sites. The `pages.yml` workflow builds the app with hash routing and deploys it from `master`.

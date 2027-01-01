@@ -13,15 +13,13 @@ const renderApp = (Component: React.ComponentType<any>) => {
   if (!target) return;
 
   ReactDOM.render(
-    <React.Suspense fallback={null}>
-      <Provider store={store}>
-        <Router>
-          <AppContainer>
-            <Component />
-          </AppContainer>
-        </Router>
-      </Provider>
-    </React.Suspense>,
+    <Provider store={store}>
+      <Router>
+        <AppContainer>
+          <Component />
+        </AppContainer>
+      </Router>
+    </Provider>,
     target
   );
 };
