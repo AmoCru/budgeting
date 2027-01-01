@@ -6,6 +6,7 @@ import { getCategories } from 'selectors/categories';
 import EntryFormRow from 'containers/EntryFormRow';
 import type { Transaction } from 'modules/transactions';
 import BudgetGridRow from 'components/BudgetGridRow';
+import { t } from 'utils/i18n';
 import styles from './style.scss';
 
 type BudgetGridProps = {
@@ -53,19 +54,19 @@ export class BudgetGrid extends React.Component<BudgetGridProps> {
       <div className={styles.container}>
         <div className={styles.heading}>
           <div>
-            <h2 className={styles.title}>{title}</h2>
-            <p className={styles.subtitle}>{subtitle}</p>
+            <h2 className={styles.title}>{t(title)}</h2>
+            <p className={styles.subtitle}>{t(subtitle)}</p>
           </div>
           <span className={styles.count}>
-            {`${transactions.length} ${transactions.length === 1 ? 'entry' : 'entries'}`}
+            {`${transactions.length} ${t(transactions.length === 1 ? 'entry' : 'entries')}`}
           </span>
         </div>
         <table className={styles.budgetGrid}>
           <thead>
             <tr>
-              <th>Category</th>
-              <th>Description</th>
-              <th>Amount</th>
+              <th>{t('Category')}</th>
+              <th>{t('Description')}</th>
+              <th>{t('Amount')}</th>
             </tr>
           </thead>
           <tbody>
@@ -73,8 +74,8 @@ export class BudgetGrid extends React.Component<BudgetGridProps> {
               <tr className={styles.emptyRow}>
                 <td colSpan={3}>
                   <div className={styles.emptyState}>
-                    <strong>No transactions yet</strong>
-                    <span>Add your first income or expense below.</span>
+                    <strong>{t('No transactions yet')}</strong>
+                    <span>{t('Add your first income or expense below.')}</span>
                   </div>
                 </td>
               </tr>

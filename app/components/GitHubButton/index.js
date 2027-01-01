@@ -1,5 +1,6 @@
 // @flow
 import * as React from 'react';
+import { t } from 'utils/i18n';
 
 // load github buttons js
 let gitHubApiLoaded = false;
@@ -55,7 +56,7 @@ export default class GitHubButton extends React.Component<GitHubButtonProps> {
           data-show-count
           aria-label={getAriaLabel(type)}
         >
-          {type}
+          {t(type)}
         </a>
       </div>
     );

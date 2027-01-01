@@ -5,6 +5,7 @@ import { getCategories } from 'selectors/categories';
 import { inflowCategories } from 'modules/defaults';
 import { actions } from 'modules/envelopes';
 import formatAmount from 'utils/formatAmount';
+import { t } from 'utils/i18n';
 import type { Transaction } from 'modules/transactions';
 import styles from './style.scss';
 
@@ -30,8 +31,8 @@ export class Envelopes extends React.Component<EnvelopesProps> {
     return (
       <section className={styles.container}>
         <div className={styles.heading}>
-          <h2 className={styles.title}>Envelopes</h2>
-          <p className={styles.subtitle}>Set a monthly limit for each category.</p>
+          <h2 className={styles.title}>{t('Envelopes')}</h2>
+          <p className={styles.subtitle}>{t('Set a monthly limit for each category.')}</p>
         </div>
         <div className={styles.grid}>
           {Object.keys(categories)
@@ -46,12 +47,14 @@ export class Envelopes extends React.Component<EnvelopesProps> {
                   <div className={styles.envelopeHeader}>
                     <span className={styles.envelopeName}>{categories[categoryId]}</span>
                     <span className={remaining < 0 ? styles.negative : styles.positive}>
-                      {limit > 0 ? `${formatAmount(remaining).text} left` : 'No limit set'}
+                      {limit > 0 ? `${formatAmount(remaining).text} ${t('left')}` : t('No limit set')}
                     </span>
                   </div>
-                  <div className={styles.envelopeSpent}>Spent {formatAmount(spent, false).text}</div>
+                  <div className={styles.envelopeSpent}>
+                    {t('Spent')} {formatAmount(spent, false).text}
+                  </div>
                   <label className={styles.limitLabel} htmlFor={`envelope-${categoryId}`}>
-                    Monthly limit
+                    {t('Monthly limit')}
                     <input
                       id={`envelope-${categoryId}`}
                       type="number"
@@ -59,7 +62,7 @@ export class Envelopes extends React.Component<EnvelopesProps> {
                       step="any"
                       value={limit}
                       onChange={event => this.props.setEnvelope(categoryId, Number(event.target.value))}
-                      aria-label={`${categories[categoryId]} monthly limit`}
+                      aria-label={`${categories[categoryId]} ${t('monthly limit')}`}
                     />
                   </label>
                 </div>

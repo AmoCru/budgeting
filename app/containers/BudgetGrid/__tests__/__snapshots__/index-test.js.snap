@@ -11,18 +11,18 @@ exports[`renders correctly 1`] = `
       <h2
         className="title"
       >
-        Transactions
+        Opérations
       </h2>
       <p
         className="subtitle"
       >
-        Select a row to edit it.
+        Sélectionnez une ligne pour la modifier.
       </p>
     </div>
     <span
       className="count"
     >
-      0 entries
+      0 entrées
     </span>
   </div>
   <table
@@ -31,13 +31,13 @@ exports[`renders correctly 1`] = `
     <thead>
       <tr>
         <th>
-          Category
+          Catégorie
         </th>
         <th>
           Description
         </th>
         <th>
-          Amount
+          Montant
         </th>
       </tr>
     </thead>
@@ -52,10 +52,10 @@ exports[`renders correctly 1`] = `
             className="emptyState"
           >
             <strong>
-              No transactions yet
+              Aucune opération pour le moment
             </strong>
             <span>
-              Add your first income or expense below.
+              Ajoutez votre première entrée ou dépense ci-dessous.
             </span>
           </div>
         </td>

@@ -120,7 +120,7 @@ describe('getFormattedBalance', () => {
   it('should return formatted object of the sum of values of every transactions', () => {
     const state = { transactions: [{ value: 10 }, { value: -50 }, { value: 70 }] };
     const expectedSelection = {
-      text: '$30.00',
+      text: '30,00 €',
       isNegative: false,
     };
 
@@ -130,7 +130,7 @@ describe('getFormattedBalance', () => {
   it('should return formatted object when the balance is negative', () => {
     const state = { transactions: [{ value: -10 }, { value: -50 }] };
     const expectedSelection = {
-      text: '$60.00',
+      text: '60,00 €',
       isNegative: true,
     };
 
@@ -143,13 +143,13 @@ describe('getFormattedBalance', () => {
     const state1 = { transactions: [{ value: 10 }, { value: -50 }, { value: 70 }] };
     const state2 = { transactions: state1.transactions };
     const expectedSelection1 = {
-      text: '$30.00',
+      text: '30,00 €',
       isNegative: false,
     };
 
     const state3 = { transactions: [{ value: 0 }] };
     const expectedSelection2 = {
-      text: '$0.00',
+      text: '0,00 €',
       isNegative: false,
     };
 
@@ -165,7 +165,7 @@ describe('getFormattedInflowBalance', () => {
   it('should return formatted object of the sum of values of every positive transactions', () => {
     const state = { transactions: [{ value: 10 }, { value: -50 }, { value: 70 }] };
     const expectedSelection = {
-      text: '$80.00',
+      text: '80,00 €',
       isNegative: false,
     };
 
@@ -175,7 +175,7 @@ describe('getFormattedInflowBalance', () => {
   it('should return formatted object when the balance is 0', () => {
     const state = { transactions: [{ value: -10 }, { value: -50 }] };
     const expectedSelection = {
-      text: '$0.00',
+      text: '0,00 €',
       isNegative: false,
     };
 
@@ -188,13 +188,13 @@ describe('getFormattedInflowBalance', () => {
     const state1 = { transactions: [{ value: 10 }, { value: -50 }, { value: 70 }] };
     const state2 = { transactions: state1.transactions };
     const expectedSelection1 = {
-      text: '$80.00',
+      text: '80,00 €',
       isNegative: false,
     };
 
     const state3 = { transactions: [{ value: 0 }] };
     const expectedSelection2 = {
-      text: '$0.00',
+      text: '0,00 €',
       isNegative: false,
     };
 
@@ -210,7 +210,7 @@ describe('getFormattedOutflowBalance', () => {
   it('should return formatted object of the sum of values of every negative transactions', () => {
     const state = { transactions: [{ value: -10 }, { value: 50 }, { value: -70 }] };
     const expectedSelection = {
-      text: '$80.00',
+      text: '80,00 €',
       isNegative: true,
     };
 
@@ -220,7 +220,7 @@ describe('getFormattedOutflowBalance', () => {
   it('should return formatted object when the balance is 0', () => {
     const state = { transactions: [{ value: 10 }, { value: 50 }] };
     const expectedSelection = {
-      text: '$0.00',
+      text: '0,00 €',
       isNegative: false,
     };
 
@@ -233,13 +233,13 @@ describe('getFormattedOutflowBalance', () => {
     const state1 = { transactions: [{ value: -10 }, { value: 50 }, { value: -70 }] };
     const state2 = { transactions: state1.transactions };
     const expectedSelection1 = {
-      text: '$80.00',
+      text: '80,00 €',
       isNegative: true,
     };
 
     const state3 = { transactions: [{ value: 0 }] };
     const expectedSelection2 = {
-      text: '$0.00',
+      text: '0,00 €',
       isNegative: false,
     };
 

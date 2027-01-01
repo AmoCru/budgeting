@@ -3,6 +3,7 @@ import thunk from 'redux-thunk';
 
 import rootReducer from 'modules/rootReducer';
 import { saveJSON } from 'utils/storage';
+import { setI18nSettings } from 'utils/i18n';
 
 const composeEnhancers = window.__REDUX_DEVTOOLS_EXTENSION_COMPOSE__ || compose;
 const store = createStore(combineReducers(rootReducer), composeEnhancers(applyMiddleware(thunk)));
@@ -13,6 +14,10 @@ store.subscribe(() => {
   if (state.transactions) saveJSON('budgetapp-transactions', state.transactions);
   if (state.envelopes) saveJSON('budgetapp-envelopes', state.envelopes);
   if (state.appointments) saveJSON('budgetapp-appointments', state.appointments);
+  if (state.settings) {
+    saveJSON('budgetapp-settings', state.settings);
+    setI18nSettings(state.settings);
+  }
 });
 
 /**
