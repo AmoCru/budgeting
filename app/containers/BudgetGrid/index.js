@@ -11,6 +11,11 @@ import styles from './style.scss';
 type BudgetGridProps = {
   transactions: Transaction[],
   categories: Object,
+  title?: string,
+  subtitle?: string,
+  frequency?: string,
+  defaultDate?: string,
+  showForm?: boolean,
 };
 
 export class BudgetGrid extends React.Component<BudgetGridProps> {
@@ -29,6 +34,8 @@ export class BudgetGrid extends React.Component<BudgetGridProps> {
         transaction={transaction}
         categories={categories}
         setEditTransaction={this.editTransaction}
+        frequency={this.props.frequency}
+        defaultDate={this.props.defaultDate}
       />
     ) : (
       <BudgetGridRow
@@ -40,14 +47,14 @@ export class BudgetGrid extends React.Component<BudgetGridProps> {
     );
 
   render() {
-    const { transactions, categories } = this.props;
+    const { transactions, categories, title, subtitle, showForm } = this.props;
 
     return (
       <div className={styles.container}>
         <div className={styles.heading}>
           <div>
-            <h2 className={styles.title}>Transactions</h2>
-            <p className={styles.subtitle}>Select a row to edit it.</p>
+            <h2 className={styles.title}>{title}</h2>
+            <p className={styles.subtitle}>{subtitle}</p>
           </div>
           <span className={styles.count}>
             {`${transactions.length} ${transactions.length === 1 ? 'entry' : 'entries'}`}
@@ -77,17 +84,27 @@ export class BudgetGrid extends React.Component<BudgetGridProps> {
               )
             )}
           </tbody>
-          <tfoot>
-            <EntryFormRow />
-          </tfoot>
+          {showForm ? (
+            <tfoot>
+              <EntryFormRow frequency={this.props.frequency} defaultDate={this.props.defaultDate} />
+            </tfoot>
+          ) : null}
         </table>
       </div>
     );
   }
 }
 
-const mapStateToProps = state => ({
-  transactions: getTransactions(state),
+BudgetGrid.defaultProps = {
+  title: 'Transactions',
+  subtitle: 'Select a row to edit it.',
+  showForm: true,
+  frequency: undefined,
+  defaultDate: undefined,
+};
+
+const mapStateToProps = (state, ownProps: Object) => ({
+  transactions: typeof ownProps.transactions !== 'undefined' ? ownProps.transactions : getTransactions(state),
   categories: getCategories(state),
 });
 

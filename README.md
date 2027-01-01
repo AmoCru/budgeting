@@ -150,6 +150,17 @@ The app was built using these aweseome technologies
 - `npm run flow` - run flow type checking
 - `npm run update-types` - update flow library definitions
 
+## Agenda workflow
+
+The Budget page follows a notebook-style workflow:
+
+- Choose a month and review fixed monthly items and specific transactions.
+- Move between weeks to track weekly expenses.
+- Set monthly limits in **Envelopes** and add appointments in **Agenda**.
+- Use **Reports** to filter yearly summaries by category.
+
+Transactions, envelope limits, and appointments are saved in browser local storage under `budgetapp-transactions`, `budgetapp-envelopes`, and `budgetapp-appointments`.
+
 ## GitHub Pages
 
 The production build supports GitHub Pages project sites. The `pages.yml` workflow builds the app with hash routing and deploys it from `master`.

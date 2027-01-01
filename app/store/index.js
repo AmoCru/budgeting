@@ -2,10 +2,18 @@ import { createStore, applyMiddleware, compose, combineReducers } from 'redux';
 import thunk from 'redux-thunk';
 
 import rootReducer from 'modules/rootReducer';
+import { saveJSON } from 'utils/storage';
 
 const composeEnhancers = window.__REDUX_DEVTOOLS_EXTENSION_COMPOSE__ || compose;
 const store = createStore(combineReducers(rootReducer), composeEnhancers(applyMiddleware(thunk)));
 export default store;
+
+store.subscribe(() => {
+  const state = store.getState();
+  if (state.transactions) saveJSON('budgetapp-transactions', state.transactions);
+  if (state.envelopes) saveJSON('budgetapp-envelopes', state.envelopes);
+  if (state.appointments) saveJSON('budgetapp-appointments', state.appointments);
+});
 
 /**
  * Register async loaded reducers in store and replace

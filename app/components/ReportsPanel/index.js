@@ -6,6 +6,7 @@ import categoryReducer from 'modules/categories';
 import { injectAsyncReducers } from 'store';
 import InflowOutflow from 'containers/InflowOutflow';
 import Spending from 'containers/Spending';
+import type { Transaction } from 'modules/transactions';
 import ReportsTabbar from './ReportsTabbar';
 import styles from './style.scss';
 
@@ -15,21 +16,44 @@ injectAsyncReducers({
   categories: categoryReducer,
 });
 
-const ReportsPanel = () => (
+type ReportsPanelProps = {
+  transactions?: Transaction[],
+  year?: number,
+  onYearChange?: ?Function,
+};
+
+const ReportsPanel = ({ transactions, year, onYearChange }: ReportsPanelProps) => (
   <section>
     <div className={styles.heading}>
       <h2 className={styles.title}>Insights</h2>
       <p className={styles.subtitle}>See where your money comes from and goes.</p>
     </div>
+    {onYearChange ? (
+      <div className={styles.yearBar}>
+        <button type="button" onClick={() => onYearChange(-1)} aria-label="Previous year">
+          ‹
+        </button>
+        <span>{year}</span>
+        <button type="button" onClick={() => onYearChange(1)} aria-label="Next year">
+          ›
+        </button>
+      </div>
+    ) : null}
     <ReportsTabbar />
     <div className={styles.chartCard}>
       <Switch>
-        <Route path="/reports/inflow-outflow" component={InflowOutflow} />
-        <Route path="/reports/spending" component={Spending} />
+        <Route path="/reports/inflow-outflow" render={() => <InflowOutflow transactions={transactions} />} />
+        <Route path="/reports/spending" render={() => <Spending transactions={transactions} />} />
         <Redirect to="/reports/inflow-outflow" />
       </Switch>
     </div>
   </section>
 );
+
+ReportsPanel.defaultProps = {
+  transactions: [],
+  year: new Date().getFullYear(),
+  onYearChange: null,
+};
 
 export default ReportsPanel;

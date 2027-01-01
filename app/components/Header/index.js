@@ -14,12 +14,12 @@ export default () => (
         B
       </span>
       <div>
-        <h1 className={styles.title}>Budgeting</h1>
-        <p className={styles.subtitle}>Your money, made clear</p>
+        <h1 className={styles.title}>Budget Agenda</h1>
+        <p className={styles.subtitle}>Your agenda and budget</p>
       </div>
     </div>
     <nav className={styles.nav} aria-label="Main navigation">
-      <NavLink to="/budget" label="Budget" styles={styles} />
+      <NavLink to="/budget" label="Agenda" styles={styles} />
       <NavLink to="/reports" label="Reports" styles={styles} />
     </nav>
     <OnIdle>
