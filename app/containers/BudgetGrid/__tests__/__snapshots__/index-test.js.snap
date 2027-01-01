@@ -1,23 +1,67 @@
 // Jest Snapshot v1, https://goo.gl/fbAQLP
 
 exports[`renders correctly 1`] = `
-<table
-  className="budgetGrid"
+<div
+  className="container"
 >
-  <thead>
-    <tr>
-      <th>
-        Category
-      </th>
-      <th>
-        Description
-      </th>
-      <th>
-        Amount
-      </th>
-    </tr>
-  </thead>
-  <tbody />
-  <tfoot />
-</table>
+  <div
+    className="heading"
+  >
+    <div>
+      <h2
+        className="title"
+      >
+        Transactions
+      </h2>
+      <p
+        className="subtitle"
+      >
+        Select a row to edit it.
+      </p>
+    </div>
+    <span
+      className="count"
+    >
+      0 entries
+    </span>
+  </div>
+  <table
+    className="budgetGrid"
+  >
+    <thead>
+      <tr>
+        <th>
+          Category
+        </th>
+        <th>
+          Description
+        </th>
+        <th>
+          Amount
+        </th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr
+        className="emptyRow"
+      >
+        <td
+          colSpan={3}
+        >
+          <div
+            className="emptyState"
+          >
+            <strong>
+              No transactions yet
+            </strong>
+            <span>
+              Add your first income or expense below.
+            </span>
+          </div>
+        </td>
+      </tr>
+    </tbody>
+    <tfoot />
+  </table>
+</div>
 `;

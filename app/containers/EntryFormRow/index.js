@@ -117,14 +117,23 @@ export class EntryFormRow extends React.Component<EntryFormRowProps, EntryFormRo
               <Field component={DataSelector} name="categoryId" data={categories} />
             </div>
             <div className={styles.formSection}>
-              <Field component="input" name="description" type="text" placeholder="Description" />
+              <Field
+                component="input"
+                name="description"
+                type="text"
+                placeholder="What is this for?"
+                aria-label="Description"
+              />
             </div>
             <div className={styles.formSection}>
               <Field
                 component="input"
                 name="value"
                 type="number"
-                placeholder="Value"
+                step="any"
+                inputMode="decimal"
+                placeholder="Amount"
+                aria-label="Amount"
                 handleRef={this.handleValueRefUpdate}
               />
             </div>

@@ -19,9 +19,9 @@ class Balance extends React.Component<BalanceProps> {
 
     return (
       <BalanceRow>
-        <BalanceItem amount={inflow} title="Total Inflow" />
-        <BalanceItem amount={outflow} title="Total Outflow" prefix="-" />
-        <BalanceItem amount={balance} title="Working Balance" colorize={false} prefix="=" />
+        <BalanceItem amount={inflow} title="Money in" prefix="+" />
+        <BalanceItem amount={outflow} title="Money out" prefix="-" negative />
+        <BalanceItem amount={balance} title="Remaining balance" colorize={false} prefix="=" />
       </BalanceRow>
     );
   }

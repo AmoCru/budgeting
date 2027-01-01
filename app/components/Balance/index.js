@@ -8,33 +8,37 @@ import styles from './style.scss';
 type BalanceProps = {
   title: string,
   amount: FormattedAmount,
-  colorize: boolean,
-  prefix: ?string,
+  colorize?: boolean,
+  prefix?: ?string,
+  negative?: boolean,
 };
 
-const Balance = ({ title, amount, colorize, prefix }: BalanceProps) => {
-  const amountCls = colorize && amount.isNegative ? styles.neg : styles.pos || '';
+const Balance = ({ title, amount, colorize, prefix, negative }: BalanceProps) => {
+  let amountCls = '';
 
-  const prefixElement = typeof prefix === 'string' && (
-    <div key="prefix" className={styles.balanceSymbol}>
-      {prefix}
-    </div>
-  );
+  if (negative || (colorize && amount.isNegative)) {
+    amountCls = styles.neg;
+  } else if (colorize) {
+    amountCls = styles.pos;
+  }
 
-  const balanceElement = (
-    <div key="item" className={styles.balanceWrapper}>
+  return (
+    <div className={styles.balanceWrapper}>
       <div className={styles.balanceItem}>
-        <div className={`${styles.balanceAmount} ${amountCls}`}>{amount.text}</div>
         <div className={styles.balanceTitle}>{title}</div>
+        <div className={amountCls ? `${styles.balanceAmount} ${amountCls}` : styles.balanceAmount}>
+          {prefix ? <span className={styles.balanceSymbol}>{prefix}</span> : null}
+          {amount.text}
+        </div>
       </div>
     </div>
   );
-  return [prefixElement, balanceElement];
 };
 
 Balance.defaultProps = {
   colorize: true,
   prefix: null,
+  negative: false,
 };
 
 export default Balance;

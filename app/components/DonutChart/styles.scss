@@ -1,7 +1,26 @@
 .donutChart {
   display: flex;
-  height: 100%;  
+  height: 100%;
   justify-content: center;
   align-content: flex-start;
-  flex-flow: wrap;  
+  flex-flow: wrap;
+  animation: donutFade 420ms ease both;
+
+  path {
+    transition: opacity 0.2s ease;
+
+    &:hover {
+      opacity: 0.85;
+    }
+  }
+}
+
+@keyframes donutFade {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
 }

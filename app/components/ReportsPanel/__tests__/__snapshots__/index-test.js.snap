@@ -2,6 +2,23 @@
 
 exports[`renders correctly 1`] = `
 <section>
+  <div
+    className="heading"
+  >
+    <h2
+      className="title"
+    >
+      Insights
+    </h2>
+    <p
+      className="subtitle"
+    >
+      See where your money comes from and goes.
+    </p>
+  </div>
   <div />
+  <div
+    className="chartCard"
+  />
 </section>
 `;

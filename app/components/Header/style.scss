@@ -1,53 +1,148 @@
 @import 'theme/variables';
 
 .header {
-  position: relative;
   display: flex;
-  margin-bottom: 3em;
+  align-items: center;
+  gap: 24px;
+  padding: 20px 24px;
+  margin-bottom: 24px;
+  color: $white;
+  background: linear-gradient(135deg, $primary-dark 0%, $primary 48%, $accent 100%);
+  border-radius: $radius;
+  box-shadow: $shadow;
+  animation: slideDown 480ms ease both;
 }
 
-.gitHubButton {
-  margin: 22px 14px 0 0;
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 220px;
+}
 
-  &:nth-of-type(1) {
-    margin-left: auto;
-  }
+.brandMark {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  flex: 0 0 48px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.18);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  font-size: 24px;
+  font-weight: 800;
+}
+
+.title {
+  margin: 0;
+  font-size: 1.5rem;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.subtitle {
+  margin: 4px 0 0;
+  color: rgba(255, 255, 255, 0.82);
+  font-size: 0.85rem;
+}
+
+.nav {
+  display: flex;
+  gap: 8px;
+  padding: 6px;
+  margin-left: auto;
+  background: rgba(15, 23, 42, 0.16);
+  border-radius: 999px;
 }
 
 .navLink {
-  padding: 35px 25px;
-  margin: -6px 6px 0;
-  border-radius: 6px;
-  font-size: 16px;
-  color: $mediumgray;
-  border: 1px solid $lightgray;
+  padding: 10px 18px;
+  border-radius: 999px;
+  color: rgba(255, 255, 255, 0.82);
+  font-size: 0.95rem;
+  font-weight: 600;
   text-decoration: none;
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
 
-  &:active, &.selected {
-    color: $black;
-    text-decoration: underline;
-    box-shadow: 0 1px 4px 1px $darkgray;
+  &:hover {
+    color: $white;
+    background: rgba(255, 255, 255, 0.12);
+    transform: translateY(-1px);
+  }
+
+  &:active,
+  &.selected {
+    color: $primary-dark;
+    background: $white;
+    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.18);
+  }
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.gitHubButton {
+  margin: 0;
+  opacity: 0.85;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+
+  &:hover {
+    opacity: 1;
+    transform: translateY(-1px);
+  }
+}
+
+@media only screen and (max-width: $screen-small) {
+  .header {
+    flex-wrap: wrap;
+    gap: 16px;
+    padding: 18px;
+  }
+
+  .brand {
+    min-width: 0;
+  }
+
+  .nav {
+    order: 3;
+    width: 100%;
+    margin-left: 0;
+    justify-content: center;
+  }
+
+  .actions {
+    margin-left: auto;
+  }
+
+  .gitHubButton {
+    display: none;
   }
 }
 
 @media only screen and (max-width: 28em) {
-  .header {
-    flex-wrap: wrap;
+  .subtitle {
+    display: none;
   }
 
-  .gitHubButton {
-    order: 10;
+  .brandMark {
+    width: 42px;
+    height: 42px;
+    flex-basis: 42px;
+  }
+}
 
-    &:nth-of-type(1) {
-      // margin-left: 0;
-    }
-
-    &:nth-of-type(2) {
-      margin-right: auto;
-    }
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-12px);
   }
 
-  .logo {
-    margin-left: auto;
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }

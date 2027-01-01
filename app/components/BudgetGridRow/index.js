@@ -17,10 +17,12 @@ const BudgetGridRow = ({ transaction, categories, setEditTransaction }: BudgetGr
   const category = categories[categoryId];
 
   return (
-    <tr key={id} onClick={() => setEditTransaction(id)}>
+    <tr key={id} onClick={() => setEditTransaction(id)} title="Click to edit">
       <td>
         <div className={styles.cellLabel}>Category</div>
-        <div className={styles.cellContent}>{category}</div>
+        <div className={styles.cellContent}>
+          <span className={styles.categoryBadge}>{category}</span>
+        </div>
       </td>
       <td>
         <div className={styles.cellLabel}>Description</div>
@@ -28,7 +30,7 @@ const BudgetGridRow = ({ transaction, categories, setEditTransaction }: BudgetGr
       </td>
       <td className={amountCls}>
         <div className={styles.cellLabel}>Amount</div>
-        <div className={styles.cellContent}>{amount.text}</div>
+        <div className={`${styles.cellContent} ${styles.amountBadge}`}>{amount.text}</div>
       </td>
     </tr>
   );

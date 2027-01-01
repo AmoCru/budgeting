@@ -7,11 +7,32 @@
     display: flex;
     align-items: center;
     flex: 1;
+    color: $mediumgray;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
   }
 }
 
 .cellContent {
   flex: 1;
+}
+
+.categoryBadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: $primary-light;
+  color: $primary-dark;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.amountBadge {
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
 }
 
 .neg {

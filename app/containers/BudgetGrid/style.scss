@@ -1,19 +1,72 @@
 @import 'theme/variables';
 
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.title {
+  margin: 0;
+  font-size: 1.35rem;
+  letter-spacing: -0.02em;
+}
+
+.subtitle {
+  margin: 4px 0 0;
+  color: $mediumgray;
+  font-size: 0.9rem;
+}
+
+.count {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: $primary-light;
+  color: $primary-dark;
+  font-size: 0.8rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.emptyState {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 32px 16px;
+  color: $mediumgray;
+  text-align: center;
+
+  strong {
+    color: $black;
+    font-size: 1rem;
+  }
+}
+
 .budgetGrid {
   display: flex;
   flex-flow: column;
   flex: 1;
-  border: 1px solid $gray;
+  overflow: hidden;
+  border: $border;
   border-collapse: collapse;
-  font-size: 0.8em;
+  border-radius: $radius;
+  background: $card;
+  box-shadow: $shadow;
+  font-size: 0.9em;
 
   tr {
     width: 100%;
     display: flex;
     align-items: stretch;
     height: inherit;
-    padding: 8px;
+    padding: 12px 16px;
   }
 
   th,
@@ -36,55 +89,87 @@
     }
   }
 
+  th {
+    color: $primary-dark;
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
   thead,
   tfoot {
-    background-color: $verylightgray;
+    background: $primary-light;
   }
 
   thead {
-    border-bottom: 1px solid $gray;
+    border-bottom: $border;
   }
 
   tbody {
-    overflow-y: scroll;
     display: block;
     flex: 1;
+    max-height: 460px;
+    overflow-y: auto;
 
     tr {
-      border-bottom: 1px solid $lightgray;
+      border-bottom: $border;
+      transition: background-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+
+      &:last-child {
+        border-bottom: 0;
+      }
+
       &:hover {
         cursor: pointer;
-        background-color: $verylightgray;
+        background: #f5f7ff;
+        box-shadow: 0 8px 18px rgba(15, 23, 42, 0.06);
+        transform: translateY(-1px);
       }
     }
 
     td {
-      vertical-align: top;
+      vertical-align: middle;
       text-overflow: ellipsis;
+    }
+
+    tr.emptyRow {
+      cursor: default;
+
+      &:hover {
+        background: transparent;
+        box-shadow: none;
+        transform: none;
+      }
+
+      td {
+        flex: 3;
+        text-align: center;
+      }
     }
   }
 
   tfoot {
     display: flex;
     flex-wrap: nowrap;
-    border-top: 1px solid $gray;
+    border-top: $border;
+    background: $card;
   }
 
   @media only screen and (max-width: $screen-small) {
-    table,
-    thead,
-    tbody,
-    tbody tr {
-      display: block;
-    }
-
     thead {
       display: none;
     }
 
     tbody {
+      max-height: none;
+
       tr {
-        padding: 12px 8px;
+        display: block;
+        padding: 16px;
+
+        &:hover {
+          transform: none;
+        }
       }
 
       td {
@@ -92,10 +177,15 @@
         margin-bottom: 12px;
 
         &:last-child {
-          text-align: left;
           margin-bottom: 0;
+          text-align: left;
         }
       }
+    }
+
+    tfoot,
+    tfoot tr {
+      display: block;
     }
   }
 }
