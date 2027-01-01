@@ -8,13 +8,26 @@ import styles from './style.scss';
 const GitHubButton = React.lazy(() => import('components/GitHubButton' /* webpackChunkName: "gh-btn" */));
 
 export default () => (
-  <div className={styles.header}>
-    <NavLink to="/budget" label="Budget" styles={styles} />
-    <NavLink to="/reports" label="Reports" styles={styles} />
+  <header className={styles.header}>
+    <div className={styles.brand}>
+      <span className={styles.brandMark} aria-hidden="true">
+        B
+      </span>
+      <div>
+        <h1 className={styles.title}>Budgeting</h1>
+        <p className={styles.subtitle}>Your money, made clear</p>
+      </div>
+    </div>
+    <nav className={styles.nav} aria-label="Main navigation">
+      <NavLink to="/budget" label="Budget" styles={styles} />
+      <NavLink to="/reports" label="Reports" styles={styles} />
+    </nav>
     <OnIdle>
-      <GitHubButton className={styles.gitHubButton} type="Star" />
-      <GitHubButton className={styles.gitHubButton} type="Fork" />
-      <Logo />
+      <div className={styles.actions}>
+        <GitHubButton className={styles.gitHubButton} type="Star" />
+        <GitHubButton className={styles.gitHubButton} type="Fork" />
+        <Logo />
+      </div>
     </OnIdle>
-  </div>
+  </header>
 );

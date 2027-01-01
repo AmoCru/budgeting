@@ -3,6 +3,7 @@
 exports[`renders correctly 1`] = `
 <tr
   onClick={[Function]}
+  title="Click to edit"
 >
   <td>
     <div
@@ -13,7 +14,11 @@ exports[`renders correctly 1`] = `
     <div
       className="cellContent"
     >
-      Groceries
+      <span
+        className="categoryBadge"
+      >
+        Groceries
+      </span>
     </div>
   </td>
   <td>
@@ -37,7 +42,7 @@ exports[`renders correctly 1`] = `
       Amount
     </div>
     <div
-      className="cellContent"
+      className="cellContent amountBadge"
     >
       -$423.34
     </div>

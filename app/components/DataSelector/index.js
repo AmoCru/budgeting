@@ -13,7 +13,7 @@ export default function DataSelector(props: DataSelectorProps) {
   const { name, value, data, onChange } = props;
 
   return (
-    <select name={name} value={value} onChange={onChange}>
+    <select name={name} value={value} onChange={onChange} aria-label="Category">
       {Object.keys(data).map(id => (
         <option key={id} value={id}>
           {data[id]}

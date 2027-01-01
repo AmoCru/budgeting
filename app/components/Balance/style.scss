@@ -3,51 +3,87 @@
 .balanceRowContainer {
   display: flex;
   justify-content: center;
-  margin: 3em 0 2em 0;
-  height: 90px;
+  margin: 0;
 }
 
 .balanceRow {
-  display: flex;
-  padding: 0 1em;
-  border: 1px solid $gray;
-  border-radius: 6px;
-  background-color: $verylightgray;
-  font-size: 0.8em;
-  font-weight: bold;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-size: 1em;
+  font-weight: 600;
+}
 
-  .balanceWrapper {
-    display: flex;
+.balanceWrapper {
+  display: flex;
+  min-width: 0;
+}
+
+.balanceItem {
+  flex: 1;
+  padding: 20px;
+  border: $border;
+  border-radius: $radius;
+  background: $card;
+  box-shadow: $shadow;
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
+
+  &:hover {
+    box-shadow: 0 20px 40px rgba(79, 70, 229, 0.16);
+    transform: translateY(-3px);
+  }
+}
+
+.balanceTitle {
+  margin-bottom: 8px;
+  color: $mediumgray;
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.balanceAmount {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 1.55rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+
+  &.neg {
+    color: $red;
   }
 
-  .balanceSymbol {
-    align-self: center;
-    padding-bottom: 1.2em;
+  &.pos {
+    color: $green;
+  }
+}
+
+.balanceSymbol {
+  color: $mediumgray;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.balanceWrapper:last-child .balanceAmount {
+  color: $primary-dark;
+}
+
+@media only screen and (max-width: $screen-small) {
+  .balanceRow {
+    grid-template-columns: 1fr;
   }
 
   .balanceItem {
-    flex: 1;
-    padding: 0.5em 0;
-
-    .balanceAmount {
-      display: inline-block;
-      padding: 1em;
-      margin: 0.5em;
-      border: 1px solid $gray;
-      border-radius: 6px;
-      background-color: white;
-
-      &.neg {
-        color: $red;
-      }
-      &.pos {
-        color: $green;
-      }
-    }
-
-    .balanceTitle {
-      text-align: center;
-    }
+    padding: 16px;
   }
 
+  .balanceAmount {
+    font-size: 1.35rem;
+  }
 }

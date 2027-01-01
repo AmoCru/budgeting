@@ -1,10 +1,37 @@
 // Jest Snapshot v1, https://goo.gl/fbAQLP
 
 exports[`renders correctly 1`] = `
-<div
+<header
   className="header"
 >
-  <div />
-  <div />
-</div>
+  <div
+    className="brand"
+  >
+    <span
+      aria-hidden="true"
+      className="brandMark"
+    >
+      B
+    </span>
+    <div>
+      <h1
+        className="title"
+      >
+        Budgeting
+      </h1>
+      <p
+        className="subtitle"
+      >
+        Your money, made clear
+      </p>
+    </div>
+  </div>
+  <nav
+    aria-label="Main navigation"
+    className="nav"
+  >
+    <div />
+    <div />
+  </nav>
+</header>
 `;

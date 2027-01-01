@@ -43,23 +43,45 @@ export class BudgetGrid extends React.Component<BudgetGridProps> {
     const { transactions, categories } = this.props;
 
     return (
-      <table className={styles.budgetGrid}>
-        <thead>
-          <tr>
-            <th>Category</th>
-            <th>Description</th>
-            <th>Amount</th>
-          </tr>
-        </thead>
-        <tbody>
-          {transactions.map(
-            (transaction: Transaction): React.Element<any> => this.getRowContent(transaction, categories)
-          )}
-        </tbody>
-        <tfoot>
-          <EntryFormRow />
-        </tfoot>
-      </table>
+      <div className={styles.container}>
+        <div className={styles.heading}>
+          <div>
+            <h2 className={styles.title}>Transactions</h2>
+            <p className={styles.subtitle}>Select a row to edit it.</p>
+          </div>
+          <span className={styles.count}>
+            {`${transactions.length} ${transactions.length === 1 ? 'entry' : 'entries'}`}
+          </span>
+        </div>
+        <table className={styles.budgetGrid}>
+          <thead>
+            <tr>
+              <th>Category</th>
+              <th>Description</th>
+              <th>Amount</th>
+            </tr>
+          </thead>
+          <tbody>
+            {transactions.length === 0 ? (
+              <tr className={styles.emptyRow}>
+                <td colSpan={3}>
+                  <div className={styles.emptyState}>
+                    <strong>No transactions yet</strong>
+                    <span>Add your first income or expense below.</span>
+                  </div>
+                </td>
+              </tr>
+            ) : (
+              transactions.map(
+                (transaction: Transaction): React.Element<any> => this.getRowContent(transaction, categories)
+              )
+            )}
+          </tbody>
+          <tfoot>
+            <EntryFormRow />
+          </tfoot>
+        </table>
+      </div>
     );
   }
 }

@@ -6,15 +6,34 @@
   justify-content: center;
   align-content: flex-start;
   flex-flow: wrap;
+  animation: chartFade 420ms ease both;
+
+  rect {
+    transition: opacity 0.2s ease;
+
+    &:hover {
+      opacity: 0.82;
+    }
+  }
 }
 
 .xAxis {
-   font-size: 16px;
-   font-family: $font-default;
-   font-weight: bold;
-   text-anchor: middle;
+  font-size: 16px;
+  font-family: $font-default;
+  font-weight: bold;
+  text-anchor: middle;
 
   .value {
-     font-size: 16px;
+    font-size: 16px;
+  }
+}
+
+@keyframes chartFade {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
   }
 }
