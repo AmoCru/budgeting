@@ -102,12 +102,6 @@ module.exports = require('./webpack.config.base')({
       staticFileGlobsIgnorePatterns: [/_redirects$/],
       mergeStaticsConfig: true,
       minify: true,
-      runtimeCaching: [
-        {
-          handler: 'cacheFirst',
-          urlPattern: /(.*?)/,
-        },
-      ],
     }),
 
     new HtmlWebpackPlugin({

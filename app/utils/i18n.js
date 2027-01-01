@@ -87,6 +87,8 @@ const frenchTranslations = {
     'Nous travaillons sur le problème et le corrigerons dès que possible.',
   Star: 'Étoile',
   Fork: 'Fourche',
+  'Unable to load this section.': 'Impossible de charger cette section.',
+  Retry: 'Réessayer',
 };
 
 export function setI18nSettings(newSettings: Object): void {

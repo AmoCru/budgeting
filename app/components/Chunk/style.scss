@@ -1,0 +1,33 @@
+@import 'theme/variables';
+
+.error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 20px;
+  border: $border;
+  border-radius: $radius;
+  background: $card;
+  color: $mediumgray;
+  text-align: center;
+
+  p {
+    margin: 0;
+  }
+
+  button {
+    min-height: 44px;
+    padding: 0 18px;
+    border: 0;
+    border-radius: 12px;
+    background: $primary;
+    color: $white;
+    font-weight: 700;
+    cursor: pointer;
+
+    &:hover {
+      background: $primary-dark;
+    }
+  }
+}

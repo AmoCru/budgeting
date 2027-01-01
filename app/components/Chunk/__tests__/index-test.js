@@ -26,6 +26,19 @@ it('renders the right component', async () => {
   expect(wrapper.contains(<LoadedComponent />)).toEqual(true);
 });
 
+it('shows a retry action when loading fails', async () => {
+  const mockFail = async () => {
+    throw new Error('load failed');
+  };
+  const wrapper = shallow(<Chunk load={mockFail} />);
+
+  await new Promise(resolve => setImmediate(resolve));
+  wrapper.update();
+
+  expect(wrapper.find('[role="alert"]').length).toBe(1);
+  expect(wrapper.find('button').text()).toBe('Réessayer');
+});
+
 it('passes the right props to the loaded component', async () => {
   // Render 'Chunk' with the mock 'load' function and a prop
   const wrapper = shallow(<Chunk load={mockLoad} foo="bar" />);

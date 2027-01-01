@@ -86,6 +86,7 @@
 
 .chartCard {
   min-height: 360px;
+  overflow-x: auto;
   padding: 20px;
   border: $border;
   border-radius: $radius;
