@@ -17,19 +17,20 @@ exports[`renders correctly 1`] = `
       <h1
         className="title"
       >
-        Budget Agenda
+        Agenda Budget
       </h1>
       <p
         className="subtitle"
       >
-        Your agenda and budget
+        Votre agenda et votre budget
       </p>
     </div>
   </div>
   <nav
-    aria-label="Main navigation"
+    aria-label="Navigation principale"
     className="nav"
   >
+    <div />
     <div />
     <div />
   </nav>

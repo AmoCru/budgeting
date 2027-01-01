@@ -3,13 +3,13 @@
 exports[`renders correctly 1`] = `
 <tr
   onClick={[Function]}
-  title="Click to edit"
+  title="Cliquez pour modifier"
 >
   <td>
     <div
       className="cellLabel"
     >
-      Category
+      Catégorie
     </div>
     <div
       className="cellContent"
@@ -36,7 +36,7 @@ exports[`renders correctly 1`] = `
       <div
         className="meta"
       >
-        No date · Specific
+        Sans date · Spécifique
       </div>
     </div>
   </td>
@@ -46,12 +46,12 @@ exports[`renders correctly 1`] = `
     <div
       className="cellLabel"
     >
-      Amount
+      Montant
     </div>
     <div
       className="cellContent amountBadge"
     >
-      -$423.34
+      -423,34 €
     </div>
   </td>
 </tr>

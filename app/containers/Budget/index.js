@@ -12,6 +12,7 @@ import BalanceRow from 'components/Balance/BalanceRow';
 import Envelopes from 'containers/Envelopes';
 import Appointments from 'containers/Appointments';
 import formatAmount from 'utils/formatAmount';
+import { t } from 'utils/i18n';
 import {
   getCurrentMonth,
   shiftMonth,
@@ -83,18 +84,23 @@ class Budget extends React.Component<BudgetProps, BudgetState> {
     return (
       <section>
         <div className={styles.monthBar}>
-          <button type="button" onClick={() => this.changeMonth(-1)} aria-label="Previous month">
+          <button type="button" onClick={() => this.changeMonth(-1)} aria-label={t('Previous month')}>
             ‹
           </button>
           <h2>{getMonthLabel(selectedMonth)}</h2>
-          <button type="button" onClick={() => this.changeMonth(1)} aria-label="Next month">
+          <button type="button" onClick={() => this.changeMonth(1)} aria-label={t('Next month')}>
             ›
           </button>
         </div>
         <BalanceRow>
-          <BalanceItem amount={formatAmount(inflow, false)} title="Money in" prefix="+" />
-          <BalanceItem amount={formatAmount(outflow, false)} title="Money out" prefix="-" negative />
-          <BalanceItem amount={formatAmount(balance, false)} title="Remaining balance" colorize={false} prefix="=" />
+          <BalanceItem amount={formatAmount(inflow, false)} title={t('Money in')} prefix="+" />
+          <BalanceItem amount={formatAmount(outflow, false)} title={t('Money out')} prefix="-" negative />
+          <BalanceItem
+            amount={formatAmount(balance, false)}
+            title={t('Remaining balance')}
+            colorize={false}
+            prefix="="
+          />
         </BalanceRow>
         <Envelopes transactions={monthTransactions} />
         <BudgetGrid
@@ -112,11 +118,11 @@ class Budget extends React.Component<BudgetProps, BudgetState> {
           defaultDate={`${selectedMonth}-01`}
         />
         <div className={styles.weekBar}>
-          <button type="button" onClick={() => this.changeWeek(-1)} aria-label="Previous week">
+          <button type="button" onClick={() => this.changeWeek(-1)} aria-label={t('Previous week')}>
             ‹
           </button>
           <h3>{getWeekLabel(selectedWeek)}</h3>
-          <button type="button" onClick={() => this.changeWeek(1)} aria-label="Next week">
+          <button type="button" onClick={() => this.changeWeek(1)} aria-label={t('Next week')}>
             ›
           </button>
         </div>

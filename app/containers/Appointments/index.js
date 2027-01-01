@@ -3,6 +3,7 @@ import * as React from 'react';
 import { connect } from 'react-redux';
 import { actions } from 'modules/appointments';
 import type { Appointment } from 'modules/appointments';
+import { t } from 'utils/i18n';
 import styles from './style.scss';
 
 type AppointmentsProps = {
@@ -46,12 +47,12 @@ export class Appointments extends React.Component<AppointmentsProps, Appointment
     return (
       <section className={styles.container}>
         <div className={styles.heading}>
-          <h2 className={styles.title}>Agenda</h2>
-          <p className={styles.subtitle}>Appointments and reminders for this month.</p>
+          <h2 className={styles.title}>{t('Agenda')}</h2>
+          <p className={styles.subtitle}>{t('Appointments and reminders for this month.')}</p>
         </div>
         <div className={styles.list}>
           {monthAppointments.length === 0 ? (
-            <p className={styles.empty}>No appointments this month.</p>
+            <p className={styles.empty}>{t('No appointments this month.')}</p>
           ) : (
             monthAppointments.map(appointment => (
               <div className={styles.appointment} key={appointment.id}>
@@ -59,15 +60,15 @@ export class Appointments extends React.Component<AppointmentsProps, Appointment
                   <strong>{appointment.title}</strong>
                   <span>
                     {appointment.date}
-                    {appointment.time ? ` at ${appointment.time}` : ''}
+                    {appointment.time ? ` ${t('at')} ${appointment.time}` : ''}
                   </span>
                 </div>
                 <button
                   type="button"
                   onClick={() => deleteAppointment(appointment.id)}
-                  aria-label={`Delete ${appointment.title}`}
+                  aria-label={`${t('Delete')} ${appointment.title}`}
                 >
-                  Delete
+                  {t('Delete')}
                 </button>
               </div>
             ))
@@ -76,25 +77,25 @@ export class Appointments extends React.Component<AppointmentsProps, Appointment
         <form className={styles.form} onSubmit={this.handleSubmit}>
           <input
             type="text"
-            placeholder="Appointment"
-            aria-label="Appointment title"
+            placeholder={t('Appointment')}
+            aria-label={t('Appointment title')}
             value={this.state.title}
             onChange={event => this.setState({ title: event.target.value })}
           />
           <input
             type="date"
-            aria-label="Appointment date"
+            aria-label={t('Appointment date')}
             value={this.state.date}
             onChange={event => this.setState({ date: event.target.value })}
           />
           <input
             type="time"
-            aria-label="Appointment time"
+            aria-label={t('Appointment time')}
             value={this.state.time}
             onChange={event => this.setState({ time: event.target.value })}
           />
           <button className={styles.addButton} type="submit">
-            Add
+            {t('Add')}
           </button>
         </form>
       </section>

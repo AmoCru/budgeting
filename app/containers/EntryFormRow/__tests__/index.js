@@ -65,7 +65,7 @@ describe('`Add transaction` form', () => {
     it('should exist with text Add', () => {
       const submitButton = mountedComponent.find('button.submit');
       expect(submitButton.length).toEqual(1);
-      expect(submitButton.text()).toEqual('Add');
+      expect(submitButton.text()).toEqual('Ajouter');
     });
 
     it('should call handleSubmit when clicked', () => {
@@ -124,7 +124,7 @@ describe('`Update transaction` form', () => {
   describe('Submit button', () => {
     it('should exist with text Update', () => {
       expect(mountedComponent.find('button.submit').length).toEqual(1);
-      expect(mountedComponent.find('button.submit').text()).toEqual('Update');
+      expect(mountedComponent.find('button.submit').text()).toEqual('Modifier');
     });
 
     it('should call handleSubmit when clicked', async () => {

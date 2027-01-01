@@ -7,6 +7,7 @@ import Form from 'components/Form';
 import Field from 'components/Field';
 import DataSelector from 'components/DataSelector';
 import type { FormData } from 'components/Form';
+import { t } from 'utils/i18n';
 import styles from './style.scss';
 
 type EntryFormRowProps = {
@@ -36,7 +37,7 @@ export class EntryFormRow extends React.Component<EntryFormRowProps, EntryFormRo
     const errors = {};
 
     if (!value) {
-      errors._error = 'You must provide a value';
+      errors._error = t('You must provide a value');
     }
 
     return errors;
@@ -136,19 +137,19 @@ export class EntryFormRow extends React.Component<EntryFormRowProps, EntryFormRo
               <Field
                 component={DataSelector}
                 name="frequency"
-                data={{ fixed: 'Fixed monthly', specific: 'Specific' }}
+                data={{ fixed: t('Fixed monthly'), specific: t('Specific') }}
               />
             </div>
             <div className={styles.formSection}>
-              <Field component="input" name="date" type="date" aria-label="Date" />
+              <Field component="input" name="date" type="date" aria-label={t('Date')} />
             </div>
             <div className={styles.formSection}>
               <Field
                 component="input"
                 name="description"
                 type="text"
-                placeholder="What is this for?"
-                aria-label="Description"
+                placeholder={t('What is this for?')}
+                aria-label={t('Description')}
               />
             </div>
             <div className={styles.formSection}>
@@ -158,15 +159,15 @@ export class EntryFormRow extends React.Component<EntryFormRowProps, EntryFormRo
                 type="number"
                 step="any"
                 inputMode="decimal"
-                placeholder="Amount"
-                aria-label="Amount"
+                placeholder={t('Amount')}
+                aria-label={t('Amount')}
                 handleRef={this.handleValueRefUpdate}
               />
             </div>
             <div className={styles.formSection}>
               <Field component="input" name="id" type="hidden" value={id} />
               <button className={`submit ${styles.btn} ${styles.btnGreen}`} type="submit" disabled={!isValid}>
-                {!id ? 'Add' : 'Update'}
+                {!id ? t('Add') : t('Update')}
               </button>
               {id ? (
                 <>
@@ -175,14 +176,14 @@ export class EntryFormRow extends React.Component<EntryFormRowProps, EntryFormRo
                     type="button"
                     onClick={() => setEditTransaction('')}
                   >
-                    Cancel
+                    {t('Cancel')}
                   </button>
                   <button
                     className={`delete ${styles.btn} ${styles.btnRed}`}
                     type="button"
                     onClick={() => this.handleDelete(id)}
                   >
-                    Delete
+                    {t('Delete')}
                   </button>
                 </>
               ) : null}

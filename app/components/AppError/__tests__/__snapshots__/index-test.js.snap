@@ -10,13 +10,10 @@ exports[`renders correctly 1`] = `
     <h1
       className="errorTitle"
     >
-      Sorry, something went wrong.
+      Désolé, une erreur est survenue.
     </h1>
     <p>
-      We're
-       working on it and 
-      we'll
-       get it fixed as soon as we can.
+      Nous travaillons sur le problème et le corrigerons dès que possible.
     </p>
   </div>
 </div>

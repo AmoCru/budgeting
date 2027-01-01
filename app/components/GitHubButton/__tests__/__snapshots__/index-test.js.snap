@@ -12,7 +12,7 @@ exports[`renders correctly 1`] = `
     data-size="large"
     href="https://github.com/ModusCreateOrg/budgeting/fork"
   >
-    Fork
+    Fourche
   </a>
 </div>
 `;

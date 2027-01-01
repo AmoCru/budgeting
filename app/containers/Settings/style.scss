@@ -1,0 +1,73 @@
+@import 'theme/variables';
+
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.heading {
+  margin-bottom: -4px;
+}
+
+.title {
+  margin: 0;
+  font-size: 1.35rem;
+  letter-spacing: -0.02em;
+}
+
+.subtitle {
+  margin: 4px 0 0;
+  color: $mediumgray;
+  font-size: 0.9rem;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px;
+  border: $border;
+  border-radius: $radius;
+  background: $card;
+  box-shadow: $shadow;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  label {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    color: $mediumgray;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  select {
+    height: 44px;
+    padding: 0 14px;
+    border: $border;
+    border-radius: 12px;
+    background: $white;
+    color: $black;
+    font-size: 1em;
+
+    &:focus {
+      outline: none;
+      border-color: $primary;
+      box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.14);
+    }
+  }
+}
+
+.note {
+  margin: 0;
+  color: $mediumgray;
+  font-size: 0.85rem;
+}

@@ -1,4 +1,5 @@
 // @flow
+import { getI18nSettings } from 'utils/i18n';
 
 export type FormattedAmount = {
   text: string,
@@ -6,11 +7,22 @@ export type FormattedAmount = {
 };
 
 export default function formatAmount(amount: number, showSign: boolean = true): FormattedAmount {
+  const { locale, currency } = getI18nSettings();
   const isNegative = amount < 0;
-  const formatValue = Math.abs(amount).toLocaleString('en-us', {
-    style: 'currency',
-    currency: 'USD',
-  });
+  let formatValue;
+
+  if (locale === 'fr-FR' && currency === 'EUR') {
+    const [integer, decimal] = Math.abs(amount)
+      .toFixed(2)
+      .split('.');
+    const groupedInteger = integer.replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+    formatValue = `${groupedInteger},${decimal} €`;
+  } else {
+    formatValue = Math.abs(amount).toLocaleString(locale, {
+      style: 'currency',
+      currency,
+    });
+  }
 
   return {
     text: `${isNegative && showSign ? '-' : ''}${formatValue}`,

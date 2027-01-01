@@ -2,7 +2,7 @@
 
 exports[`renders correctly 1`] = `
 <select
-  aria-label="Category"
+  aria-label="Catégorie"
   name=""
   onChange={[Function]}
   value="test"

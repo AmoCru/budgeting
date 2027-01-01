@@ -161,6 +161,10 @@ The Budget page follows a notebook-style workflow:
 
 Transactions, envelope limits, and appointments are saved in browser local storage under `budgetapp-transactions`, `budgetapp-envelopes`, and `budgetapp-appointments`.
 
+## Language and settings
+
+The app defaults to French, euros (`EUR`), the `fr-FR` locale, and the `Europe/Paris` timezone. Use **Settings** to change the language, currency, locale, or timezone. Settings are saved in browser local storage under `budgetapp-settings`.
+
 ## GitHub Pages
 
 The production build supports GitHub Pages project sites. The `pages.yml` workflow builds the app with hash routing and deploys it from `master`.

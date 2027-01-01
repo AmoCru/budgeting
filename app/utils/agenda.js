@@ -1,5 +1,6 @@
 // @flow
 import type { Transaction } from 'modules/transactions';
+import { getI18nSettings } from 'utils/i18n';
 
 export function formatDate(date: Date): string {
   const month = `0${date.getMonth() + 1}`.slice(-2);
@@ -8,7 +9,20 @@ export function formatDate(date: Date): string {
 }
 
 export function getCurrentMonth(): string {
-  return formatDate(new Date()).slice(0, 7);
+  const { timezone } = getI18nSettings();
+
+  try {
+    const parts = new Intl.DateTimeFormat('en-CA', {
+      timeZone: timezone,
+      year: 'numeric',
+      month: '2-digit',
+    }).formatToParts(new Date());
+    const year = parts.find(part => part.type === 'year').value;
+    const month = parts.find(part => part.type === 'month').value;
+    return `${year}-${month}`;
+  } catch (error) {
+    return formatDate(new Date()).slice(0, 7);
+  }
 }
 
 export function shiftMonth(month: string, offset: number): string {
@@ -18,7 +32,25 @@ export function shiftMonth(month: string, offset: number): string {
 
 export function getMonthLabel(month: string): string {
   const [year, monthNumber] = month.split('-').map(Number);
-  return new Date(year, monthNumber - 1, 1).toLocaleDateString('en-US', {
+  const { locale } = getI18nSettings();
+  const frenchMonths = [
+    'janvier',
+    'février',
+    'mars',
+    'avril',
+    'mai',
+    'juin',
+    'juillet',
+    'août',
+    'septembre',
+    'octobre',
+    'novembre',
+    'décembre',
+  ];
+
+  if (locale === 'fr-FR') return `${frenchMonths[monthNumber - 1]} ${year}`;
+
+  return new Date(year, monthNumber - 1, 1).toLocaleDateString(locale, {
     month: 'long',
     year: 'numeric',
   });
@@ -34,7 +66,25 @@ export function getWeekStart(dateString: string): string {
 
 export function getWeekLabel(weekStart: string): string {
   const date = new Date(`${weekStart}T00:00:00`);
-  return `Week of ${date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`;
+  const { locale } = getI18nSettings();
+  const frenchShortMonths = [
+    'janv.',
+    'févr.',
+    'mars',
+    'avr.',
+    'mai',
+    'juin',
+    'juil.',
+    'août',
+    'sept.',
+    'oct.',
+    'nov.',
+    'déc.',
+  ];
+
+  if (locale === 'fr-FR') return `Semaine du ${date.getDate()} ${frenchShortMonths[date.getMonth()]}`;
+
+  return `Week of ${date.toLocaleDateString(locale, { month: 'short', day: 'numeric' })}`;
 }
 
 export function shiftWeek(weekStart: string, offset: number): string {

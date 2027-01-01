@@ -7,6 +7,7 @@ import { injectAsyncReducers } from 'store';
 import InflowOutflow from 'containers/InflowOutflow';
 import Spending from 'containers/Spending';
 import type { Transaction } from 'modules/transactions';
+import { t } from 'utils/i18n';
 import ReportsTabbar from './ReportsTabbar';
 import styles from './style.scss';
 
@@ -25,16 +26,16 @@ type ReportsPanelProps = {
 const ReportsPanel = ({ transactions, year, onYearChange }: ReportsPanelProps) => (
   <section>
     <div className={styles.heading}>
-      <h2 className={styles.title}>Insights</h2>
-      <p className={styles.subtitle}>See where your money comes from and goes.</p>
+      <h2 className={styles.title}>{t('Insights')}</h2>
+      <p className={styles.subtitle}>{t('See where your money comes from and goes.')}</p>
     </div>
     {onYearChange ? (
       <div className={styles.yearBar}>
-        <button type="button" onClick={() => onYearChange(-1)} aria-label="Previous year">
+        <button type="button" onClick={() => onYearChange(-1)} aria-label={t('Previous year')}>
           ‹
         </button>
         <span>{year}</span>
-        <button type="button" onClick={() => onYearChange(1)} aria-label="Next year">
+        <button type="button" onClick={() => onYearChange(1)} aria-label={t('Next year')}>
           ›
         </button>
       </div>
