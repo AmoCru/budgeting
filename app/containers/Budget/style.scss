@@ -1,0 +1,43 @@
+@import 'theme/variables';
+
+.monthBar,
+.weekBar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 12px 16px;
+  border: $border;
+  border-radius: $radius;
+  background: $card;
+  box-shadow: $shadow;
+
+  h2,
+  h3 {
+    margin: 0;
+    font-size: 1.25rem;
+    letter-spacing: -0.02em;
+  }
+
+  button {
+    width: 40px;
+    height: 40px;
+    border: 0;
+    border-radius: 999px;
+    background: $primary-light;
+    color: $primary-dark;
+    font-size: 1.5rem;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+
+    &:hover {
+      background: $primary;
+      color: $white;
+      transform: translateY(-1px);
+    }
+  }
+}
+
+.weekBar {
+  margin-top: 8px;
+}

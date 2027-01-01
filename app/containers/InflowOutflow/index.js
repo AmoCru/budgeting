@@ -9,6 +9,7 @@ import {
   getOutflowByCategoryName,
   getInflowBalance,
   getOutflowBalance,
+  getTransactions,
 } from 'selectors/transactions';
 
 import StackedChart from 'components/StackedChart';
@@ -31,15 +32,20 @@ class InflowOutflow extends React.Component<InflowOutflowProps> {
   }
 }
 
-const mapStateToProps = state => ({
-  data: {
-    inflow: sortTransactions(getInflowByCategoryName(state)),
-    outflow: sortTransactions(getOutflowByCategoryName(state)),
-  },
-  totals: {
-    inflow: getInflowBalance(state),
-    outflow: Math.abs(getOutflowBalance(state)),
-  },
-});
+const mapStateToProps = (state, ownProps: Object) => {
+  const transactions = typeof ownProps.transactions !== 'undefined' ? ownProps.transactions : getTransactions(state);
+  const transactionState = { ...state, transactions };
+
+  return {
+    data: {
+      inflow: sortTransactions(getInflowByCategoryName(transactionState)),
+      outflow: sortTransactions(getOutflowByCategoryName(transactionState)),
+    },
+    totals: {
+      inflow: getInflowBalance(transactionState),
+      outflow: Math.abs(getOutflowBalance(transactionState)),
+    },
+  };
+};
 
 export default connect(mapStateToProps)(InflowOutflow);

@@ -22,41 +22,63 @@ export const categoriesById: { [key: string]: string } = {
 
 export const inflowCategories: Array<string> = ['15'];
 
+const currentMonth = new Date().toISOString().slice(0, 7);
+
 export const defaultTransactions = [
   {
     id: 1,
     description: "Trader Joe's food",
     value: -423.34,
     categoryId: '1',
+    date: `${currentMonth}-05`,
+    frequency: 'specific',
   },
   {
     id: 2,
     description: 'Gas',
     value: -764.73,
     categoryId: '6',
+    date: `${currentMonth}-06`,
+    frequency: 'specific',
   },
   {
     id: 3,
     description: 'Ebay sale - guitar',
     value: 1102.0,
     categoryId: '15',
+    date: `${currentMonth}-07`,
+    frequency: 'specific',
   },
   {
     id: 4,
     description: 'Milk & Eggs for the pancake party with neighbors',
     value: -2300,
     categoryId: '3',
+    date: `${currentMonth}-08`,
+    frequency: 'specific',
   },
   {
     id: 5,
     description: 'The usual weekly run',
     value: -1100,
     categoryId: '16',
+    date: `${currentMonth}-09`,
+    frequency: 'specific',
   },
   {
     id: 6,
     description: 'Paycheck',
     value: 5700,
     categoryId: '15',
+    date: `${currentMonth}-01`,
+    frequency: 'fixed',
+  },
+  {
+    id: 7,
+    description: 'Rent',
+    value: -1200,
+    categoryId: '13',
+    date: `${currentMonth}-01`,
+    frequency: 'fixed',
   },
 ];

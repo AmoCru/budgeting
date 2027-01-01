@@ -1,4 +1,5 @@
 // @flow
+import { loadJSON } from 'utils/storage';
 import { defaultTransactions, inflowCategories } from './defaults';
 
 /**
@@ -13,12 +14,16 @@ export type Transaction = {
   +categoryId: string,
   +description: string,
   +value: number,
+  +date?: string,
+  +frequency?: string,
 };
 
 type UnindexedTransaction = {
   categoryId: string,
   description: string,
   value: number,
+  date?: string,
+  frequency?: string,
 };
 
 type Action = {
@@ -36,7 +41,7 @@ export function getNextTransactionID(state: Transaction[]): number {
 
 export function normalizeTransaction(
   state: Transaction[],
-  { categoryId, description, value }: UnindexedTransaction
+  { categoryId, description, value, date, frequency }: UnindexedTransaction
 ): Transaction {
   const realValue = inflowCategories.includes(categoryId) ? Math.abs(value) : Math.abs(value) * -1;
 
@@ -45,6 +50,8 @@ export function normalizeTransaction(
     categoryId,
     description,
     value: realValue,
+    ...(date ? { date } : {}),
+    ...(frequency ? { frequency } : {}),
   };
 }
 
@@ -73,7 +80,10 @@ export const actions = {
 /**
  * Reducer
  */
-export default function transactionsReducer(state: Transaction[] = defaultTransactions, action: Action): Transaction[] {
+export default function transactionsReducer(
+  state: Transaction[] = loadJSON('budgetapp-transactions', defaultTransactions),
+  action: Action
+): Transaction[] {
   let newState;
 
   switch (action.type) {
@@ -87,8 +97,7 @@ export default function transactionsReducer(state: Transaction[] = defaultTransa
       return newState;
 
     case DELETE_TRANSACTION:
-      newState = state.filter(todo => todo.id !== action.id);
-      return newState;
+      return state.filter(todo => todo.id !== action.id);
 
     default:
       return state;

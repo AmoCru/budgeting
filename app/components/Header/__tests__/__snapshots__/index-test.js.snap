@@ -17,12 +17,12 @@ exports[`renders correctly 1`] = `
       <h1
         className="title"
       >
-        Budgeting
+        Budget Agenda
       </h1>
       <p
         className="subtitle"
       >
-        Your money, made clear
+        Your agenda and budget
       </p>
     </div>
   </div>

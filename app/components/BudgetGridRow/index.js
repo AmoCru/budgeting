@@ -13,7 +13,7 @@ type BudgetGridRowProps = {
 const BudgetGridRow = ({ transaction, categories, setEditTransaction }: BudgetGridRowProps) => {
   const amount = formatAmount(transaction.value);
   const amountCls = amount.isNegative ? styles.neg : styles.pos;
-  const { id, categoryId, description } = transaction;
+  const { id, categoryId, description, date, frequency } = transaction;
   const category = categories[categoryId];
 
   return (
@@ -26,7 +26,12 @@ const BudgetGridRow = ({ transaction, categories, setEditTransaction }: BudgetGr
       </td>
       <td>
         <div className={styles.cellLabel}>Description</div>
-        <div className={styles.cellContent}>{description}</div>
+        <div className={styles.cellContent}>
+          <div>{description}</div>
+          <div className={styles.meta}>
+            {`${date || 'No date'} · ${frequency === 'fixed' ? 'Fixed monthly' : 'Specific'}`}
+          </div>
+        </div>
       </td>
       <td className={amountCls}>
         <div className={styles.cellLabel}>Amount</div>

@@ -30,7 +30,14 @@ exports[`renders correctly 1`] = `
     <div
       className="cellContent"
     >
-      Trader Joe's food
+      <div>
+        Trader Joe's food
+      </div>
+      <div
+        className="meta"
+      >
+        No date · Specific
+      </div>
     </div>
   </td>
   <td

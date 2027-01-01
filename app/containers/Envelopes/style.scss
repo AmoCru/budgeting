@@ -1,0 +1,89 @@
+@import 'theme/variables';
+
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.heading {
+  margin-bottom: -4px;
+}
+
+.title {
+  margin: 0;
+  font-size: 1.35rem;
+  letter-spacing: -0.02em;
+}
+
+.subtitle {
+  margin: 4px 0 0;
+  color: $mediumgray;
+  font-size: 0.9rem;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+.envelope {
+  padding: 16px;
+  border: $border;
+  border-radius: $radius;
+  background: $card;
+  box-shadow: $shadow;
+}
+
+.envelopeHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.envelopeName {
+  font-weight: 700;
+}
+
+.positive,
+.negative {
+  font-size: 0.8rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.positive {
+  color: $green;
+}
+
+.negative {
+  color: $red;
+}
+
+.envelopeSpent {
+  margin: 8px 0 12px;
+  color: $mediumgray;
+  font-size: 0.85rem;
+}
+
+.limitLabel {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: $mediumgray;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+
+  input {
+    height: 38px;
+    padding: 0 10px;
+    border: $border;
+    border-radius: 10px;
+    color: $black;
+    font-size: 0.9rem;
+  }
+}

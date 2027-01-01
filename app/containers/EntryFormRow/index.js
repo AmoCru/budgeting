@@ -16,6 +16,8 @@ type EntryFormRowProps = {
   addTransaction: Function,
   deleteTransaction: Function,
   updateTransaction: Function,
+  frequency?: string,
+  defaultDate?: string,
 };
 
 type EntryFormRowState = {
@@ -23,7 +25,12 @@ type EntryFormRowState = {
 };
 
 export class EntryFormRow extends React.Component<EntryFormRowProps, EntryFormRowState> {
-  static formFields = ['id', 'categoryId', 'description', 'value'];
+  static formFields = ['id', 'categoryId', 'description', 'value', 'date', 'frequency'];
+
+  static defaultProps = {
+    frequency: undefined,
+    defaultDate: undefined,
+  };
 
   static validateForm = ({ value }) => {
     const errors = {};
@@ -40,11 +47,18 @@ export class EntryFormRow extends React.Component<EntryFormRowProps, EntryFormRo
   };
 
   handleSubmit = (values): void => {
-    const { id, categoryId, description, value } = values;
+    const { id, categoryId, description, value, date, frequency } = values;
+    const transaction = {
+      categoryId,
+      description,
+      value,
+      ...(date ? { date } : {}),
+      ...(frequency ? { frequency } : {}),
+    };
     if (!id) {
-      this.props.addTransaction({ categoryId, description, value });
+      this.props.addTransaction(transaction);
     } else {
-      this.props.updateTransaction({ id, categoryId, description, value });
+      this.props.updateTransaction({ id, ...transaction });
       this.props.setEditTransaction('');
     }
   };
@@ -90,13 +104,15 @@ export class EntryFormRow extends React.Component<EntryFormRowProps, EntryFormRo
   };
 
   render() {
-    const { categories, defaultCategoryId, transaction, setEditTransaction } = this.props;
+    const { categories, defaultCategoryId, transaction, setEditTransaction, frequency, defaultDate } = this.props;
     const id = transaction ? transaction.id : '';
     const initialValues = {
       id,
       categoryId: transaction ? transaction.categoryId : defaultCategoryId,
       description: transaction ? transaction.description : '',
       value: transaction ? transaction.value : '',
+      date: transaction ? transaction.date || '' : defaultDate || '',
+      frequency: transaction && transaction.frequency ? transaction.frequency : frequency,
     };
     const { formData } = this.state;
     const isValid = formData && formData.valid;
@@ -115,6 +131,16 @@ export class EntryFormRow extends React.Component<EntryFormRowProps, EntryFormRo
           >
             <div className={styles.formSection}>
               <Field component={DataSelector} name="categoryId" data={categories} />
+            </div>
+            <div className={styles.formSection}>
+              <Field
+                component={DataSelector}
+                name="frequency"
+                data={{ fixed: 'Fixed monthly', specific: 'Specific' }}
+              />
+            </div>
+            <div className={styles.formSection}>
+              <Field component="input" name="date" type="date" aria-label="Date" />
             </div>
             <div className={styles.formSection}>
               <Field
