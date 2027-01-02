@@ -1,6 +1,7 @@
 // @flow
 import { loadJSON } from 'utils/storage';
 import { defaultTransactions, inflowCategories } from './defaults';
+import { IMPORT_RECEIPT, DELETE_RECEIPT } from './receiptActionTypes';
 
 /**
  * Action Constants
@@ -16,6 +17,8 @@ export type Transaction = {
   +value: number,
   +date?: string,
   +frequency?: string,
+  +receiptId?: string,
+  +source?: string,
 };
 
 type UnindexedTransaction = {
@@ -30,6 +33,7 @@ type Action = {
   type: string,
   transaction: Transaction,
   id?: number,
+  transactionId?: number,
 };
 
 /**
@@ -88,6 +92,7 @@ export default function transactionsReducer(
 
   switch (action.type) {
     case ADD_TRANSACTION:
+    case IMPORT_RECEIPT:
       return [...state, action.transaction];
 
     case UPDATE_TRANSACTION:
@@ -98,6 +103,9 @@ export default function transactionsReducer(
 
     case DELETE_TRANSACTION:
       return state.filter(todo => todo.id !== action.id);
+
+    case DELETE_RECEIPT:
+      return state.filter(transaction => transaction.id !== action.transactionId);
 
     default:
       return state;

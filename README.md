@@ -161,6 +161,18 @@ The Budget page follows a notebook-style workflow:
 
 Transactions, envelope limits, and appointments are saved in browser local storage under `budgetapp-transactions`, `budgetapp-envelopes`, and `budgetapp-appointments`.
 
+## Receipt extraction and product KPIs
+
+The **Tickets** page (`/#/receipts`) imports PDF, PNG, JPEG, and WebP receipts. Files are limited to 10 MB and PDF processing is limited to the first five pages. PDF pages are rendered with PDF.js and French OCR is performed in the browser with Tesseract.js. The pinned OCR scripts, worker, core, and language data are downloaded from CDNs on first use, so an internet connection is required for that download. A manual **Paste OCR text instead** fallback is available when a scan is unclear or the CDN cannot be reached.
+
+Receipt images and raw OCR text are processed locally and are not uploaded or persisted. Nothing is saved automatically: review the merchant, date, total, category, and every product line, then confirm **Save receipt**. Confirmation creates the receipt and one linked negative outflow transaction in the same Redux action. Deleting a receipt from the Tickets page deletes both records. Confirmed, sanitized data is stored only in this browser under `budgetapp-receipts`; the linked transaction uses the existing `budgetapp-transactions` key.
+
+The parser recognizes common French receipt layouts, competing total labels, weighted products, and quantity/unit-price reconciliation. OCR is probabilistic, especially for low-resolution photos. Warnings and filename-inferred dates/times must be checked rather than treated as verified data.
+
+The dashboard shows total spending, average basket, product-line and distinct-product counts, monthly spending, recent receipts, and per-product quantity, purchase count, average price per pricing unit, and spending. Quantity and price units are editable during review, and incompatible combinations are rejected. An optional sale price can be entered per pricing unit. Gross margin is calculated as `(salePrice × quantity converted to the pricing unit) - lineTotal`; for example, 500 g at a per-kilogram sale price uses 0.5 kg. Revenue, cost, and profit totals include only lines with an explicit sale price. Blank sale prices are excluded, so the app never invents profit for ordinary grocery purchases.
+
+Receipt utility and reducer tests are in `app/utils/__tests__/receiptUtils-test.js` and `app/modules/__tests__/receipts-test.js`. Run the normal project checks with `npm test -- --runInBand`, `npm run lint`, `npm run flow`, and `npm run build` when dependencies are installed.
+
 ## Language and settings
 
 The app defaults to French, euros (`EUR`), the `fr-FR` locale, and the `Europe/Paris` timezone. Use **Settings** to change the language, currency, locale, or timezone. Settings are saved in browser local storage under `budgetapp-settings`.

@@ -12,6 +12,7 @@ export default store;
 store.subscribe(() => {
   const state = store.getState();
   if (state.transactions) saveJSON('budgetapp-transactions', state.transactions);
+  if (state.receipts) saveJSON('budgetapp-receipts', state.receipts);
   if (state.envelopes) saveJSON('budgetapp-envelopes', state.envelopes);
   if (state.appointments) saveJSON('budgetapp-appointments', state.appointments);
   if (state.settings) {

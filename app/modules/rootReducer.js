@@ -4,6 +4,7 @@ import type { Transaction } from 'modules/transactions';
 import type { Appointment } from 'modules/appointments';
 import type { Envelopes } from 'modules/envelopes';
 import type { Settings } from 'modules/settings';
+import type { Receipt } from 'modules/receipts';
 import appointmentsReducer from 'modules/appointments';
 import envelopesReducer from 'modules/envelopes';
 import settingsReducer from 'modules/settings';
@@ -15,6 +16,7 @@ import settingsReducer from 'modules/settings';
 export type State = {
   +categories?: Categories,
   +transactions?: Transaction[],
+  +receipts?: Receipt[],
   +appointments?: Appointment[],
   +envelopes?: Envelopes,
   +settings?: Settings,

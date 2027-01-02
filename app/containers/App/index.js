@@ -8,6 +8,7 @@ import AppError from 'components/AppError';
 import Header from 'components/Header';
 import Budget from 'routes/Budget';
 import Reports from 'routes/Reports';
+import Receipts from 'routes/Receipts';
 import Settings from 'containers/Settings';
 import './style.scss';
 
@@ -19,6 +20,7 @@ const AppContent = () => (
       <Switch>
         <Route path="/budget" component={Budget} />
         <Route path="/reports" component={Reports} />
+        <Route path="/receipts" component={Receipts} />
         <Route path="/settings" component={Settings} />
         <Redirect to="/budget" />
       </Switch>
