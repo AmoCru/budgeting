@@ -8,7 +8,12 @@ import type { Receipt } from 'modules/receipts';
 import { categoriesById, inflowCategories } from 'modules/defaults';
 import { injectAsyncReducers } from 'store';
 import { extractReceiptText } from 'utils/receiptOcr';
-import { parseReceiptText, summarizeReceipts, validateReceiptDraft } from 'utils/receiptUtils';
+import {
+  parseReceiptText,
+  selectBestReceiptParseIndex,
+  summarizeReceipts,
+  validateReceiptDraft,
+} from 'utils/receiptUtils';
 import formatAmount from 'utils/formatAmount';
 import { getMonthLabel } from 'utils/agenda';
 import { t } from 'utils/i18n';
@@ -90,11 +95,15 @@ class Receipts extends React.Component<ReceiptsProps, ReceiptsState> {
   formatMonth = (month: string): string => (month === 'undated' ? t('No date') : getMonthLabel(month));
 
   getProgressLabel = (progress: Object): string => {
+    if (progress.status === 'pdf-text-page') {
+      return `${t('Extracting PDF text')} ${progress.pageNumber}/${progress.pageCount}`;
+    }
     if (progress.status === 'pdf-page') {
       return `${t('Rendering PDF page')} ${progress.pageNumber}/${progress.pageCount}`;
     }
     if (progress.status === 'ocr-page') {
-      return `${t('Reading page')} ${progress.pageNumber}/${progress.pageCount}`;
+      const pass = progress.passCount ? `, ${t('OCR pass')} ${progress.passNumber}/${progress.passCount}` : '';
+      return `${t('Reading page')} ${progress.pageNumber}/${progress.pageCount}${pass}`;
     }
     if (progress.status === 'image-preprocessing') return t('Preparing image...');
     return t('OCR in progress...');
@@ -111,7 +120,7 @@ class Receipts extends React.Component<ReceiptsProps, ReceiptsState> {
       FILE_READ_FAILED: t('The file could not be read. Please try again.'),
       BROWSER_REQUIRED: t('Receipt extraction requires a browser.'),
     };
-    return messages[error.message] || t('Receipt extraction failed. Check the file or paste the OCR text below.');
+    return messages[error.message] || t('Receipt extraction failed. Check the file or paste the receipt text below.');
   };
 
   getWarningMessage = (code: string, draft: Object): string => {
@@ -124,6 +133,14 @@ class Receipts extends React.Component<ReceiptsProps, ReceiptsState> {
         return t('Total not detected; please enter it.');
       case 'NO_ITEMS':
         return t('No product lines detected; please add them manually.');
+      case 'UNREADABLE_ITEM_LINES':
+        return t('Some product lines could not be read; please add or correct them.');
+      case 'LOW_RESOLUTION_IMAGE':
+        return t('Low-resolution image; check every extracted value.');
+      case 'OCR_PASS_FAILED':
+        return t('One OCR pass failed; review the available result carefully.');
+      case 'PDF_OCR_FALLBACK':
+        return t('No usable PDF text layer was found; OCR was used. Check every extracted value.');
       case 'COMPETING_TOTALS':
         return `${t('Several totals were detected:')} ${draft.totalCandidates
           .map(value => this.formatCurrency(value))
@@ -179,16 +196,22 @@ class Receipts extends React.Component<ReceiptsProps, ReceiptsState> {
       const result = await extractReceiptText(file, progress => {
         this.setState({ progress: progress.progress || 0, status: this.getProgressLabel(progress) });
       });
-      const parsed = parseReceiptText(result.text, {
-        fileName: file.name,
-        ocrConfidence: result.confidence,
-      });
-      if (result.truncated && !parsed.warnings.includes('PDF_PAGES_TRUNCATED')) {
-        parsed.warnings.push('PDF_PAGES_TRUNCATED');
-      }
+      const ocrCandidates = result.candidates && result.candidates.length ? result.candidates : [result];
+      const parsedCandidates = ocrCandidates.map(candidate =>
+        parseReceiptText(candidate.text, {
+          fileName: file.name,
+          ocrConfidence: candidate.confidence,
+        })
+      );
+      const selectedIndex = selectBestReceiptParseIndex(parsedCandidates);
+      const safeIndex = selectedIndex >= 0 ? selectedIndex : 0;
+      const parsed = parsedCandidates[safeIndex];
+      if (result.truncated) parsed.warnings.push('PDF_PAGES_TRUNCATED');
+      parsed.warnings.push(...(result.warnings || []));
+      parsed.warnings = parsed.warnings.filter((value, index, values) => values.indexOf(value) === index);
       this.setState({
         draft: this.withReviewIds(parsed),
-        rawText: result.text,
+        rawText: ocrCandidates[safeIndex].text,
         isProcessing: false,
         progress: 1,
         status: '',
@@ -334,7 +357,7 @@ class Receipts extends React.Component<ReceiptsProps, ReceiptsState> {
         />
         <p className={styles.privacyNote}>
           {t(
-            'Internet is required to download the OCR engine on first use. Receipt images are processed locally and are not uploaded.'
+            'Internet is required to download PDF.js or the OCR engine on first use. Receipt files and extracted text are processed locally and are not uploaded.'
           )}
         </p>
         {isProcessing ? (
@@ -359,12 +382,12 @@ class Receipts extends React.Component<ReceiptsProps, ReceiptsState> {
           className={styles.secondaryButton}
           onClick={() => this.setState(state => ({ showManual: !state.showManual }))}
         >
-          {t('Paste OCR text instead')}
+          {t('Paste receipt text instead')}
         </button>
         {showManual ? (
           <div className={styles.manualPanel}>
             <label className={styles.field} htmlFor="receipt-manual-text">
-              <span>{t('Receipt OCR text')}</span>
+              <span>{t('Receipt text')}</span>
               <textarea
                 id="receipt-manual-text"
                 value={manualText}
@@ -591,7 +614,7 @@ class Receipts extends React.Component<ReceiptsProps, ReceiptsState> {
 
         {rawText ? (
           <details className={styles.rawText}>
-            <summary>{t('View OCR text (not saved)')}</summary>
+            <summary>{t('View extracted text (not saved)')}</summary>
             <pre>{rawText}</pre>
           </details>
         ) : null}

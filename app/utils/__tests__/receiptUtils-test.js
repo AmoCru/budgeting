@@ -3,6 +3,7 @@ import {
   parseAmount,
   parseReceiptText,
   sanitizeReceiptDraft,
+  selectBestReceiptParseIndex,
   summarizeReceipts,
   validateReceiptDraft,
 } from '../receiptUtils';
@@ -101,6 +102,108 @@ Carte 5,30
       expect(receipt.itemsSum).toBe(5.25);
       expect(receipt.total).toBe(5.25);
       expect(receipt.warnings).toEqual(expect.arrayContaining(['COMPETING_TOTALS', 'LOW_OCR_CONFIDENCE']));
+    });
+
+    it('repairs spaced OCR decimals and reconciles the selected total with product lines', () => {
+      const receipt = parseReceiptText(
+        `LIDL
+Article P.U. Qté Total
+PRODUCT ALPHA 3 . 29 1 3 . 29 E
+PRODUCT BETA 0, 29 2 0, 58 A
+PRODUCT GAMMA 1.25 1 1.25 A
+TOTAL TTC 9,99
+CB 5,12
+31/12/2024 12:00`,
+        { ocrConfidence: 55 }
+      );
+
+      expect(receipt.items).toHaveLength(3);
+      expect(receipt.items[1]).toMatchObject({ quantity: 2, unitPrice: 0.29, total: 0.58 });
+      expect(receipt.itemsSum).toBe(5.12);
+      expect(receipt.total).toBe(5.12);
+      expect(receipt.warnings).not.toContain('TOTAL_MISMATCH');
+      expect(receipt.warnings).not.toContain('UNREADABLE_ITEM_LINES');
+    });
+
+    it('supports quantity-first Lidl columns declared by the header', () => {
+      const receipt = parseReceiptText(`LIDL
+Article Qté P.U. Total
+PRODUCT ALPHA 2 0,29 0,58 A
+PRODUCT BETA 1 3,29 3,29 E
+A payer 3,87
+Carte 3,87
+20/05/2024 10:15`);
+
+      expect(receipt.items[0]).toMatchObject({ quantity: 2, unitPrice: 0.29, total: 0.58 });
+      expect(receipt.items[1]).toMatchObject({ quantity: 1, unitPrice: 3.29, total: 3.29 });
+      expect(receipt.itemsSum).toBe(3.87);
+      expect(receipt.warnings).toEqual([]);
+    });
+
+    it('keeps weighted details that follow a description and line total', () => {
+      const receipt = parseReceiptText(`LIDL
+WEIGHTED FRUIT 3,00 EUR A
+1,250 kg X 2,40 EURO/kg
+NEXT PRODUCT 1,00 EUR A
+A payer 4,00
+Carte 4,00
+20/05/2024 10:15`);
+
+      expect(receipt.items).toHaveLength(2);
+      expect(receipt.items[0]).toMatchObject({
+        description: 'WEIGHTED FRUIT',
+        quantity: 1.25,
+        unit: 'kg',
+        unitPrice: 2.4,
+        priceUnit: 'kg',
+        total: 3,
+      });
+      expect(receipt.itemsSum).toBe(4);
+      expect(receipt.warnings).toEqual([]);
+    });
+
+    it('supports same-line trailing measurements and weighted column layouts', () => {
+      const sameLine = parseReceiptText(`LIDL
+WEIGHTED FRUIT 3,00 EUR A 1,250 kg X 2,40 EURO/kg
+A payer 3,00
+Carte 3,00
+20/05/2024 10:15`);
+      const columns = parseReceiptText(`LIDL
+WEIGHTED FRUIT 1,250 kg 2,40 3,00 A
+A payer 3,00
+Carte 3,00
+20/05/2024 10:15`);
+
+      expect(sameLine.items[0]).toMatchObject({ quantity: 1.25, unit: 'kg', unitPrice: 2.4, total: 3 });
+      expect(columns.items[0]).toMatchObject({ quantity: 1.25, unit: 'kg', unitPrice: 2.4, total: 3 });
+    });
+
+    it('warns when a likely product row remains unreadable', () => {
+      const receipt = parseReceiptText(`LIDL
+PRODUCT ALPHA 3,29 1 3,29 E
+PRODUCT BROKEN 3,29 1 E
+A payer 3,29
+Carte 3,29
+20/05/2024 10:15`);
+
+      expect(receipt.items).toHaveLength(1);
+      expect(receipt.warnings).toContain('UNREADABLE_ITEM_LINES');
+    });
+
+    it('selects the OCR candidate with the strongest reconciled parse', () => {
+      const strong = parseReceiptText(
+        `LIDL
+PRODUCT ALPHA 3,29 1 3,29 E
+A payer 3,29
+Carte 3,29
+20/05/2024 10:15`,
+        { ocrConfidence: 55 }
+      );
+      const weak = parseReceiptText('LIDL\nA payer 9,99', { ocrConfidence: 25 });
+
+      expect(selectBestReceiptParseIndex([weak, strong])).toBe(1);
+      expect(selectBestReceiptParseIndex([strong, weak])).toBe(0);
+      expect(selectBestReceiptParseIndex([])).toBe(-1);
     });
 
     it('converts grams when checking a kilogram unit price', () => {
