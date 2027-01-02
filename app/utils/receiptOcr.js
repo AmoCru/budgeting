@@ -168,35 +168,120 @@ function upscaleImage(file) {
   });
 }
 
-async function renderPdfPages(file, onProgress) {
+export function pdfTextContentToText(content) {
+  const items = content && Array.isArray(content.items) ? content.items : [];
+  let text = '';
+  let previousY = null;
+  let previousHasEOL = false;
+
+  items.forEach(item => {
+    if (!item || typeof item.str !== 'string' || !item.str) return;
+    const value = item.str.replace(/[\r\n]+/g, ' ');
+    const y = item.transform && typeof item.transform[5] === 'number' ? item.transform[5] : null;
+    const startsNewLine =
+      text.length > 0 && (previousHasEOL || (previousY !== null && y !== null && Math.abs(y - previousY) > 1));
+
+    if (startsNewLine) {
+      if (text.charAt(text.length - 1) !== '\n') text += '\n';
+    } else if (text && text.charAt(text.length - 1) !== '\n' && !/\s$/.test(text) && !/^\s/.test(value)) {
+      text += ' ';
+    }
+    text += value;
+    previousHasEOL = item.hasEOL === true;
+    if (previousHasEOL && text.charAt(text.length - 1) !== '\n') text += '\n';
+    if (y !== null) previousY = y;
+  });
+
+  return text
+    .replace(/[ \t]+/g, ' ')
+    .replace(/ *\n */g, '\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+}
+
+export function hasUsablePdfText(text) {
+  return /[A-Za-z0-9\u00c0-\u024f]/.test(String(text || ''));
+}
+
+export async function extractPdfTextLayer(pdf, onProgress = () => {}) {
+  const pageCount = Math.min(pdf.numPages, MAX_PDF_PAGES);
+  const pages = [];
+
+  for (let pageNumber = 1; pageNumber <= pageCount; pageNumber += 1) {
+    onProgress({
+      status: 'pdf-text-page',
+      progress: pageCount ? (pageNumber - 1) / pageCount : 0,
+      pageNumber,
+      pageCount,
+    });
+    // Read sequentially to limit browser memory usage and preserve page order.
+    // eslint-disable-next-line no-await-in-loop
+    const page = await pdf.getPage(pageNumber);
+    // eslint-disable-next-line no-await-in-loop
+    const content = await page.getTextContent();
+    pages.push(pdfTextContentToText(content));
+  }
+
+  if (pageCount) {
+    onProgress({ status: 'pdf-text-page', progress: 1, pageNumber: pageCount, pageCount });
+  }
+  return { pages, text: pages.join('\n\n').trim(), truncated: pdf.numPages > MAX_PDF_PAGES };
+}
+
+async function renderPdfPages(pdf, pageCount, onProgress) {
+  const pages = [];
+
+  for (let pageNumber = 1; pageNumber <= pageCount; pageNumber += 1) {
+    onProgress({ status: 'pdf-page', progress: pageNumber / (pageCount + 1), pageNumber, pageCount });
+    // Render sequentially to limit browser memory usage.
+    // eslint-disable-next-line no-await-in-loop
+    const page = await pdf.getPage(pageNumber);
+    const viewport = page.getViewport({ scale: 2.5 });
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.floor(viewport.width);
+    canvas.height = Math.floor(viewport.height);
+    const context = canvas.getContext('2d');
+    // eslint-disable-next-line no-await-in-loop
+    await page.render({ canvasContext: context, viewport }).promise;
+    pages.push(canvas);
+  }
+
+  return pages;
+}
+
+async function processPdf(file, onProgress) {
   const pdfjsLib = await loadScript(OCR_ASSETS.pdfScript, 'pdfjsLib');
   pdfjsLib.GlobalWorkerOptions.workerSrc = OCR_ASSETS.pdfWorker;
   const data = await readAsArrayBuffer(file);
   const pdf = await pdfjsLib.getDocument({ data }).promise;
   const pageCount = Math.min(pdf.numPages, MAX_PDF_PAGES);
   const truncated = pdf.numPages > MAX_PDF_PAGES;
-  const pages = [];
 
   try {
-    for (let pageNumber = 1; pageNumber <= pageCount; pageNumber += 1) {
-      onProgress({ status: 'pdf-page', progress: pageNumber / (pageCount + 1), pageNumber, pageCount });
-      // Render sequentially to limit browser memory usage.
-      // eslint-disable-next-line no-await-in-loop
-      const page = await pdf.getPage(pageNumber);
-      const viewport = page.getViewport({ scale: 2.5 });
-      const canvas = document.createElement('canvas');
-      canvas.width = Math.floor(viewport.width);
-      canvas.height = Math.floor(viewport.height);
-      const context = canvas.getContext('2d');
-      // eslint-disable-next-line no-await-in-loop
-      await page.render({ canvasContext: context, viewport }).promise;
-      pages.push(canvas);
+    let textResult = null;
+    try {
+      textResult = await extractPdfTextLayer(pdf, event => {
+        onProgress({ ...event, progress: event.progress * 0.25 });
+      });
+    } catch (error) {
+      // A missing or broken text layer must not prevent the OCR fallback.
+      textResult = null;
     }
+
+    const hasCompleteTextLayer = Boolean(
+      textResult && textResult.pages.length > 0 && textResult.pages.every(page => hasUsablePdfText(page))
+    );
+    if (hasCompleteTextLayer) {
+      return { text: textResult.text, truncated, extractionSource: 'pdf-text' };
+    }
+
+    const pages = await renderPdfPages(pdf, pageCount, event => {
+      onProgress({ ...event, progress: 0.25 + event.progress * 0.25 });
+    });
+    return { pages, truncated, extractionSource: 'ocr' };
   } finally {
     if (typeof pdf.destroy === 'function') await pdf.destroy();
   }
-
-  return { pages, truncated };
 }
 
 export async function recognizePages(primaryPages, secondaryPages, onProgress) {
@@ -306,12 +391,27 @@ export async function extractReceiptText(file, progressCallback = () => {}) {
   let wasTruncated = false;
   let imageWidth = null;
   let imageHeight = null;
+  let extractionSource = 'ocr';
   const warnings = [];
   if (isPdf) {
-    const rendered = await renderPdfPages(file, progressCallback);
-    primaryPages = rendered.pages;
-    secondaryPages = rendered.pages;
-    wasTruncated = rendered.truncated;
+    const processed = await processPdf(file, progressCallback);
+    wasTruncated = processed.truncated;
+    extractionSource = processed.extractionSource;
+    if (extractionSource === 'pdf-text') {
+      const candidate = { text: processed.text, confidence: null, source: 'pdf-text' };
+      return {
+        ...candidate,
+        candidates: [candidate],
+        truncated: wasTruncated,
+        sourceWidth: null,
+        sourceHeight: null,
+        extractionSource,
+        warnings: unique(warnings),
+      };
+    }
+    primaryPages = processed.pages;
+    secondaryPages = processed.pages;
+    warnings.push('PDF_OCR_FALLBACK');
   } else {
     progressCallback({ status: 'image-preprocessing', progress: 0 });
     const prepared = await upscaleImage(file);
@@ -323,7 +423,14 @@ export async function extractReceiptText(file, progressCallback = () => {}) {
   }
 
   if (!primaryPages.length) throw new Error('IMAGE_READ_FAILED');
-  const result = await recognizePages(primaryPages, secondaryPages, progressCallback);
+  const result = await recognizePages(primaryPages, secondaryPages, event => {
+    if (!isPdf) {
+      progressCallback(event);
+      return;
+    }
+    const pageProgress = typeof event.progress === 'number' ? event.progress : 0;
+    progressCallback({ ...event, progress: 0.5 + pageProgress * 0.5 });
+  });
   warnings.push(...result.warnings);
   return {
     ...result.candidates[0],
@@ -331,6 +438,7 @@ export async function extractReceiptText(file, progressCallback = () => {}) {
     truncated: wasTruncated,
     sourceWidth: imageWidth,
     sourceHeight: imageHeight,
+    extractionSource,
     warnings: unique(warnings),
   };
 }

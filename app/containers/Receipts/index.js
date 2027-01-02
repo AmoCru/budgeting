@@ -95,6 +95,9 @@ class Receipts extends React.Component<ReceiptsProps, ReceiptsState> {
   formatMonth = (month: string): string => (month === 'undated' ? t('No date') : getMonthLabel(month));
 
   getProgressLabel = (progress: Object): string => {
+    if (progress.status === 'pdf-text-page') {
+      return `${t('Extracting PDF text')} ${progress.pageNumber}/${progress.pageCount}`;
+    }
     if (progress.status === 'pdf-page') {
       return `${t('Rendering PDF page')} ${progress.pageNumber}/${progress.pageCount}`;
     }
@@ -117,7 +120,7 @@ class Receipts extends React.Component<ReceiptsProps, ReceiptsState> {
       FILE_READ_FAILED: t('The file could not be read. Please try again.'),
       BROWSER_REQUIRED: t('Receipt extraction requires a browser.'),
     };
-    return messages[error.message] || t('Receipt extraction failed. Check the file or paste the OCR text below.');
+    return messages[error.message] || t('Receipt extraction failed. Check the file or paste the receipt text below.');
   };
 
   getWarningMessage = (code: string, draft: Object): string => {
@@ -136,6 +139,8 @@ class Receipts extends React.Component<ReceiptsProps, ReceiptsState> {
         return t('Low-resolution image; check every extracted value.');
       case 'OCR_PASS_FAILED':
         return t('One OCR pass failed; review the available result carefully.');
+      case 'PDF_OCR_FALLBACK':
+        return t('No usable PDF text layer was found; OCR was used. Check every extracted value.');
       case 'COMPETING_TOTALS':
         return `${t('Several totals were detected:')} ${draft.totalCandidates
           .map(value => this.formatCurrency(value))
@@ -352,7 +357,7 @@ class Receipts extends React.Component<ReceiptsProps, ReceiptsState> {
         />
         <p className={styles.privacyNote}>
           {t(
-            'Internet is required to download the OCR engine on first use. Receipt images are processed locally and are not uploaded.'
+            'Internet is required to download PDF.js or the OCR engine on first use. Receipt files and extracted text are processed locally and are not uploaded.'
           )}
         </p>
         {isProcessing ? (
@@ -377,12 +382,12 @@ class Receipts extends React.Component<ReceiptsProps, ReceiptsState> {
           className={styles.secondaryButton}
           onClick={() => this.setState(state => ({ showManual: !state.showManual }))}
         >
-          {t('Paste OCR text instead')}
+          {t('Paste receipt text instead')}
         </button>
         {showManual ? (
           <div className={styles.manualPanel}>
             <label className={styles.field} htmlFor="receipt-manual-text">
-              <span>{t('Receipt OCR text')}</span>
+              <span>{t('Receipt text')}</span>
               <textarea
                 id="receipt-manual-text"
                 value={manualText}
@@ -609,7 +614,7 @@ class Receipts extends React.Component<ReceiptsProps, ReceiptsState> {
 
         {rawText ? (
           <details className={styles.rawText}>
-            <summary>{t('View OCR text (not saved)')}</summary>
+            <summary>{t('View extracted text (not saved)')}</summary>
             <pre>{rawText}</pre>
           </details>
         ) : null}

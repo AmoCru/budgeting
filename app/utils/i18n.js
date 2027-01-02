@@ -116,13 +116,14 @@ const frenchTranslations = {
   'Enter a total greater than zero.': 'Saisissez un total supérieur à zéro.',
   'Enter a valid date.': 'Saisissez une date valide.',
   'Enter the merchant.': 'Saisissez le commerçant.',
+  'Extracting PDF text': 'Extraction du texte du PDF',
   'Gross margin': 'Marge brute',
   'Import a receipt': 'Importer un ticket',
   'Import your first receipt to see spending and product KPIs here.':
     'Importez votre premier ticket pour afficher ici les dépenses et les indicateurs par produit.',
   'Imported with warnings': 'Importé avec des alertes',
-  'Internet is required to download the OCR engine on first use. Receipt images are processed locally and are not uploaded.':
-    'Une connexion Internet est nécessaire pour télécharger le moteur OCR lors de la première utilisation. Les images des tickets sont traitées localement et ne sont pas téléversées.',
+  'Internet is required to download PDF.js or the OCR engine on first use. Receipt files and extracted text are processed locally and are not uploaded.':
+    'Une connexion Internet est nécessaire pour télécharger PDF.js ou le moteur OCR lors de la première utilisation. Les fichiers de tickets et le texte extrait sont traités localement et ne sont pas téléversés.',
   'Known gross margin': 'Marge brute connue',
   'Line total': 'Total ligne',
   'Low-resolution image; check every extracted value.': 'Image à basse résolution ; vérifiez chaque valeur extraite.',
@@ -140,8 +141,10 @@ const frenchTranslations = {
   'OCR pass': 'Passe OCR',
   'One OCR pass failed; review the available result carefully.':
     'Une passe OCR a échoué ; vérifiez attentivement le résultat disponible.',
+  'No usable PDF text layer was found; OCR was used. Check every extracted value.':
+    'Aucune couche de texte PDF exploitable n’a été trouvée ; la reconnaissance OCR a été utilisée. Vérifiez chaque valeur extraite.',
   'Only the first five PDF pages were processed.': 'Seules les cinq premières pages du PDF ont été traitées.',
-  'Paste OCR text instead': 'Coller du texte OCR à la place',
+  'Paste receipt text instead': 'Coller le texte du ticket à la place',
   'Paste the receipt text first.': 'Collez d’abord le texte du ticket.',
   'Preparing image...': 'Préparation de l’image...',
   'Preparing receipt...': 'Préparation du ticket...',
@@ -151,10 +154,10 @@ const frenchTranslations = {
   Purchases: 'Achats',
   Quantity: 'Quantité',
   'Reading page': 'Lecture de la page',
-  'Receipt OCR text': 'Texte OCR du ticket',
+  'Receipt text': 'Texte du ticket',
   'Receipt deleted.': 'Ticket supprimé.',
-  'Receipt extraction failed. Check the file or paste the OCR text below.':
-    'Échec de l’extraction du ticket. Vérifiez le fichier ou collez le texte OCR ci-dessous.',
+  'Receipt extraction failed. Check the file or paste the receipt text below.':
+    'Échec de l’extraction du ticket. Vérifiez le fichier ou collez le texte du ticket ci-dessous.',
   'Receipt extraction requires a browser.': 'L’extraction de tickets nécessite un navigateur.',
   'Receipt file': 'Fichier du ticket',
   'Receipt saved:': 'Ticket enregistré :',
@@ -194,7 +197,7 @@ const frenchTranslations = {
     'Transformez vos tickets papier en dépenses vérifiées et en analyses par produit.',
   Unit: 'Unité',
   'Unit price': 'Prix unitaire',
-  'View OCR text (not saved)': 'Voir le texte OCR (non enregistré)',
+  'View extracted text (not saved)': 'Voir le texte extrait (non enregistré)',
   'but the selected receipt total is': 'mais le total du ticket sélectionné est',
   'distinct products': 'produits distincts',
   lines: 'lignes',
