@@ -258,21 +258,18 @@ async function processPdf(file, onProgress) {
   const truncated = pdf.numPages > MAX_PDF_PAGES;
 
   try {
-    let textResult = null;
     try {
-      textResult = await extractPdfTextLayer(pdf, event => {
+      const textResult = await extractPdfTextLayer(pdf, event => {
         onProgress({ ...event, progress: event.progress * 0.25 });
       });
+      const hasCompleteTextLayer = Boolean(
+        textResult.pages.length > 0 && textResult.pages.every(page => hasUsablePdfText(page))
+      );
+      if (hasCompleteTextLayer) {
+        return { text: textResult.text, truncated, extractionSource: 'pdf-text' };
+      }
     } catch (error) {
       // A missing or broken text layer must not prevent the OCR fallback.
-      textResult = null;
-    }
-
-    const hasCompleteTextLayer = Boolean(
-      textResult && textResult.pages.length > 0 && textResult.pages.every(page => hasUsablePdfText(page))
-    );
-    if (hasCompleteTextLayer) {
-      return { text: textResult.text, truncated, extractionSource: 'pdf-text' };
     }
 
     const pages = await renderPdfPages(pdf, pageCount, event => {
