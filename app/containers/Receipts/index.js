@@ -45,7 +45,7 @@ type ReceiptsState = {
   success: string,
 };
 
-class Receipts extends React.Component<ReceiptsProps, ReceiptsState> {
+export class Receipts extends React.Component<ReceiptsProps, ReceiptsState> {
   state = {
     draft: null,
     rawText: '',
@@ -347,14 +347,32 @@ class Receipts extends React.Component<ReceiptsProps, ReceiptsState> {
         <p className={styles.cardSubtitle}>
           {t('Choose a PDF or a photo, then review the extracted data before saving.')}
         </p>
-        <input
-          className={styles.fileInput}
-          type="file"
-          accept=".pdf,.png,.jpg,.jpeg,.webp,application/pdf,image/png,image/jpeg,image/webp"
-          aria-label={t('Receipt file')}
-          onChange={this.handleFileChange}
-          disabled={isProcessing}
-        />
+        <div className={styles.filePickers}>
+          <div className={styles.filePicker}>
+            <label htmlFor="receipt-pdf-file">{t('PDF file (text or scan)')}</label>
+            <input
+              id="receipt-pdf-file"
+              className={styles.fileInput}
+              type="file"
+              accept="application/pdf,.pdf"
+              aria-label={t('PDF file (text or scan)')}
+              onChange={this.handleFileChange}
+              disabled={isProcessing}
+            />
+          </div>
+          <div className={styles.filePicker}>
+            <label htmlFor="receipt-photo-file">{t('Photo (PNG, JPEG or WebP)')}</label>
+            <input
+              id="receipt-photo-file"
+              className={styles.fileInput}
+              type="file"
+              accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp"
+              aria-label={t('Photo (PNG, JPEG or WebP)')}
+              onChange={this.handleFileChange}
+              disabled={isProcessing}
+            />
+          </div>
+        </div>
         <p className={styles.privacyNote}>
           {t(
             'Internet is required to download PDF.js or the OCR engine on first use. Receipt files and extracted text are processed locally and are not uploaded.'
