@@ -125,6 +125,7 @@ const frenchTranslations = {
     'Une connexion Internet est nécessaire pour télécharger le moteur OCR lors de la première utilisation. Les images des tickets sont traitées localement et ne sont pas téléversées.',
   'Known gross margin': 'Marge brute connue',
   'Line total': 'Total ligne',
+  'Low-resolution image; check every extracted value.': 'Image à basse résolution ; vérifiez chaque valeur extraite.',
   'Margin uses only lines with a sale price. Revenue, cost and profit from unpriced lines are excluded.':
     'La marge utilise uniquement les lignes avec un prix de vente. Les recettes, coûts et profits des lignes sans prix sont exclus.',
   Merchant: 'Commerçant',
@@ -136,6 +137,9 @@ const frenchTranslations = {
   'Not available': 'Non disponible',
   'OCR confidence is low': 'Confiance OCR faible',
   'OCR in progress...': 'OCR en cours...',
+  'OCR pass': 'Passe OCR',
+  'One OCR pass failed; review the available result carefully.':
+    'Une passe OCR a échoué ; vérifiez attentivement le résultat disponible.',
   'Only the first five PDF pages were processed.': 'Seules les cinq premières pages du PDF ont été traitées.',
   'Paste OCR text instead': 'Coller du texte OCR à la place',
   'Paste the receipt text first.': 'Collez d’abord le texte du ticket.',
@@ -162,6 +166,8 @@ const frenchTranslations = {
   'Sale price / price unit (optional)': 'Prix de vente / unité de prix (facultatif)',
   'Save receipt': 'Enregistrer le ticket',
   'Several totals were detected:': 'Plusieurs totaux ont été détectés :',
+  'Some product lines could not be read; please add or correct them.':
+    'Certaines lignes de produits n’ont pas pu être lues ; ajoutez-les ou corrigez-les.',
   'Some quantity × unit price values do not match the line totals.':
     'Certaines valeurs quantité × prix unitaire ne correspondent pas aux totaux des lignes.',
   'Spending by month': 'Dépenses par mois',

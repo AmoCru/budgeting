@@ -4,6 +4,8 @@
 /* eslint-disable no-continue */
 
 const MONEY_PATTERN = '\\d+[.,]\\d{1,2}';
+const TOTAL_MONEY_PATTERN = '\\d+(?:[.,]\\d{1,2})?';
+const COLUMN_NUMBER_PATTERN = '\\d+(?:[.,]\\d{1,3})?';
 const WEIGHT_PATTERN = '\\d+(?:[.,]\\d{1,3})?';
 const TOTAL_PRIORITIES = {
   MONTANT_DU: 100,
@@ -73,6 +75,7 @@ function cleanLine(line) {
     .replace(/\u00a0/g, ' ')
     .replace(/\|/g, ' ')
     .replace(/\s+/g, ' ')
+    .replace(/(\d)\s*([.,])\s*(\d)/g, '$1$2$3')
     .trim();
 }
 
@@ -185,7 +188,7 @@ function getTotalKind(rawLine) {
 }
 
 function firstAmount(line) {
-  const match = cleanLine(line).match(new RegExp(`(${MONEY_PATTERN})\\s*(?:EURO|EUR|€)?`, 'i'));
+  const match = cleanLine(line).match(new RegExp(`(${TOTAL_MONEY_PATTERN})\\s*(?:EURO|EUR|€)?`, 'i'));
   return match ? parseAmount(match[1]) : null;
 }
 
@@ -334,7 +337,106 @@ function nextNonEmptyLine(lines, startIndex, endIndex) {
   return -1;
 }
 
-function parseItemLine(rawLine) {
+function isColumnHeader(rawLine) {
+  const line = cleanLine(rawLine).toLowerCase();
+  return (
+    /(article|produit|d[ée]signation)/.test(line) &&
+    /(total|montant)/.test(line) &&
+    (/(p\.?\s*u\.?|prix|\bpu\b)/.test(line) || /(qt|quant)/.test(line))
+  );
+}
+
+function detectColumnOrder(lines, endIndex) {
+  const limit = Math.min(endIndex, 40);
+  for (let index = 0; index < limit; index += 1) {
+    if (!isColumnHeader(lines[index])) continue;
+    const line = cleanLine(lines[index]).toLowerCase();
+    const priceIndex = line.search(/p\.?\s*u\.?|prix|\bpu\b/);
+    const quantityIndex = line.search(/qt|quant/);
+    if (priceIndex >= 0 && quantityIndex >= 0) {
+      return priceIndex < quantityIndex ? 'price-first' : 'quantity-first';
+    }
+  }
+  return '';
+}
+
+function columnCandidateScore(candidate, total) {
+  if (
+    !Number.isFinite(candidate.quantity) ||
+    !Number.isFinite(candidate.unitPrice) ||
+    candidate.quantity <= 0 ||
+    candidate.unitPrice < 0
+  ) {
+    return -Infinity;
+  }
+  let score = Math.abs(candidate.quantity * candidate.unitPrice - total) <= 0.02 ? 8 : -8;
+  if (candidate.quantity >= 1) score += 2;
+  if (Number.isInteger(candidate.quantity)) score += 4;
+  return score;
+}
+
+function makeColumnItem(description, firstValue, secondValue, amount, columnOrder) {
+  const first = parseAmount(firstValue);
+  const second = parseAmount(secondValue);
+  const total = parseAmount(amount.value);
+  if (total === null) return null;
+  const candidates = [
+    { quantity: second, unitPrice: first, order: 'price-first' },
+    { quantity: first, unitPrice: second, order: 'quantity-first' },
+  ].filter(candidate => columnCandidateScore(candidate, total) !== -Infinity);
+  if (!candidates.length) return null;
+  const preferred = candidates.find(candidate => candidate.order === columnOrder);
+  const selected =
+    preferred ||
+    candidates.reduce(
+      (best, candidate) =>
+        columnCandidateScore(candidate, total) > columnCandidateScore(best, total) ? candidate : best,
+      candidates[0]
+    );
+  return makeItem(
+    description,
+    {
+      quantity: selected.quantity,
+      unit: 'unit',
+      unitPrice: selected.unitPrice,
+      priceUnit: 'unit',
+    },
+    { value: total, taxCode: amount.taxCode || '' }
+  );
+}
+
+function parseWeightedColumns(line) {
+  const match = line.match(
+    new RegExp(
+      `^(.*?)\\s+(${WEIGHT_PATTERN})\\s*(kg|g|l|cl|ml)\\s+(${MONEY_PATTERN})\\s+(${MONEY_PATTERN})\\s*(?:EURO|EUR|€)?\\s*([A-Z])?$`,
+      'i'
+    )
+  );
+  if (!match || !hasLetters(match[1])) return null;
+  const unit = normalizeUnit(match[3]);
+  return makeItem(
+    match[1],
+    {
+      quantity: parseAmount(match[2]),
+      unit,
+      unitPrice: parseAmount(match[4]),
+      priceUnit: unit,
+    },
+    { value: parseAmount(match[5]), taxCode: match[6] ? match[6].toUpperCase() : '' }
+  );
+}
+
+function looksLikeUnparsedItem(rawLine) {
+  const line = cleanLine(rawLine);
+  if (!line || shouldSkipItemLine(line) || detectMerchant([line]) || isDescriptionOnly(line)) return false;
+  if (parseMeasurement(line)) return true;
+  if (!hasLetters(line) || !/\d/.test(line)) return false;
+  const amounts = line.match(new RegExp(MONEY_PATTERN, 'g')) || [];
+  const numbers = line.match(new RegExp(COLUMN_NUMBER_PATTERN, 'g')) || [];
+  return amounts.length > 0 || numbers.length >= 2;
+}
+
+function parseItemLine(rawLine, columnOrder = '') {
   const line = cleanLine(rawLine);
   if (!line || shouldSkipItemLine(line)) return null;
 
@@ -344,26 +446,36 @@ function parseItemLine(rawLine) {
     const remainder = line.slice(measurement.index + measurement.length).trim();
     const amount = parseAmountOnly(remainder);
     if (description && amount && hasLetters(description)) return makeItem(description, measurement, amount);
+    const amountBefore = description.match(
+      new RegExp(`^(.*?)\\s+(${MONEY_PATTERN})\\s*(?:EURO|EUR|€)?\\s*([A-Z])?$`, 'i')
+    );
+    if (!remainder && amountBefore && hasLetters(amountBefore[1])) {
+      return makeItem(amountBefore[1], measurement, {
+        value: parseAmount(amountBefore[2]),
+        taxCode: amountBefore[3] ? amountBefore[3].toUpperCase() : '',
+      });
+    }
   }
   if (measurement) return null;
 
+  const weightedColumns = parseWeightedColumns(line);
+  if (weightedColumns) return weightedColumns;
+
   const columns = line.match(
     new RegExp(
-      `^(.*?)\\s+(${MONEY_PATTERN})\\s+(\\d+(?:[.,]\\d+)?)\\s+(${MONEY_PATTERN})\\s*(?:EURO|EUR|€)?\\s*([A-Z])?$`,
+      `^(.*?)\\s+(${COLUMN_NUMBER_PATTERN})\\s+(${COLUMN_NUMBER_PATTERN})\\s+(${MONEY_PATTERN})\\s*(?:EURO|EUR|€)?\\s*([A-Z])?$`,
       'i'
     )
   );
   if (columns && hasLetters(columns[1])) {
-    return makeItem(
+    const item = makeColumnItem(
       columns[1],
-      {
-        quantity: parseAmount(columns[3]),
-        unit: 'unit',
-        unitPrice: parseAmount(columns[2]),
-        priceUnit: 'unit',
-      },
-      { value: parseAmount(columns[4]), taxCode: columns[5] ? columns[5].toUpperCase() : '' }
+      columns[2],
+      columns[3],
+      { value: parseAmount(columns[4]), taxCode: columns[5] ? columns[5].toUpperCase() : '' },
+      columnOrder
     );
+    if (item) return item;
   }
 
   const simple = line.match(new RegExp(`^(.*?)\\s+(${MONEY_PATTERN})\\s*(?:EURO|EUR|€)?\\s*([A-Z])?$`, 'i'));
@@ -379,12 +491,24 @@ function parseItemLine(rawLine) {
 
 function extractItems(lines, firstTotalIndex) {
   const endIndex = firstTotalIndex >= 0 ? firstTotalIndex : lines.length;
+  const columnOrder = detectColumnOrder(lines, endIndex);
   const items = [];
   let pendingDescription = '';
+  let itemRegionStarted = false;
+  let unreadableCount = 0;
+  const addItem = item => {
+    items.push(item);
+    itemRegionStarted = true;
+  };
 
   for (let index = 0; index < endIndex; index += 1) {
     const line = cleanLine(lines[index]);
     if (!line) continue;
+    if (isColumnHeader(line)) {
+      itemRegionStarted = true;
+      pendingDescription = '';
+      continue;
+    }
     if (shouldSkipItemLine(line) || detectMerchant([line])) {
       pendingDescription = '';
       continue;
@@ -396,7 +520,7 @@ function extractItems(lines, firstTotalIndex) {
       const remainder = line.slice(measurement.index + measurement.length).trim();
       const amount = parseAmountOnly(remainder);
       if (!description && amount) {
-        items.push(makeItem(pendingDescription, measurement, amount));
+        addItem(makeItem(pendingDescription, measurement, amount));
         pendingDescription = '';
         continue;
       }
@@ -404,14 +528,42 @@ function extractItems(lines, firstTotalIndex) {
 
     const amountOnly = parseAmountOnly(line);
     if (amountOnly && pendingDescription) {
-      items.push(makeItem(pendingDescription, null, amountOnly));
+      addItem(makeItem(pendingDescription, null, amountOnly));
       pendingDescription = '';
       continue;
     }
 
-    const parsedItem = parseItemLine(line);
+    const parsedItem = parseItemLine(line, columnOrder);
     if (parsedItem) {
-      items.push(parsedItem);
+      const nextIndex = nextNonEmptyLine(lines, index + 1, endIndex);
+      if (
+        parsedItem.quantity === 1 &&
+        parsedItem.unit === 'unit' &&
+        parsedItem.priceUnit === 'unit' &&
+        nextIndex >= 0
+      ) {
+        const nextLine = cleanLine(lines[nextIndex]);
+        const nextMeasurement = parseMeasurement(nextLine);
+        if (nextMeasurement && typeof nextMeasurement.index === 'number') {
+          const nextDescription = nextLine.slice(0, nextMeasurement.index).trim();
+          const nextRemainder = nextLine.slice(nextMeasurement.index + nextMeasurement.length).trim();
+          const amountOnMeasurement = parseAmountOnly(nextRemainder);
+          const afterIndex = nextNonEmptyLine(lines, nextIndex + 1, endIndex);
+          const amountAfterMeasurement = afterIndex >= 0 ? parseAmountOnly(lines[afterIndex]) : null;
+          if (!nextDescription && !amountOnMeasurement && !amountAfterMeasurement) {
+            addItem(
+              makeItem(parsedItem.description, nextMeasurement, {
+                value: parsedItem.total,
+                taxCode: parsedItem.taxCode,
+              })
+            );
+            index = nextIndex;
+            pendingDescription = '';
+            continue;
+          }
+        }
+      }
+      addItem(parsedItem);
       pendingDescription = '';
       continue;
     }
@@ -422,7 +574,7 @@ function extractItems(lines, firstTotalIndex) {
         const nextLine = cleanLine(lines[nextIndex]);
         const nextAmount = parseAmountOnly(nextLine);
         if (nextAmount) {
-          items.push(makeItem(line, null, nextAmount));
+          addItem(makeItem(line, null, nextAmount));
           index = nextIndex;
           pendingDescription = '';
           continue;
@@ -433,7 +585,7 @@ function extractItems(lines, firstTotalIndex) {
           const amountIndex = nextNonEmptyLine(lines, nextIndex + 1, endIndex);
           const nextAmountAfterMeasurement = amountIndex >= 0 ? parseAmountOnly(lines[amountIndex]) : null;
           if (nextAmountAfterMeasurement) {
-            items.push(makeItem(line, nextMeasurement, nextAmountAfterMeasurement));
+            addItem(makeItem(line, nextMeasurement, nextAmountAfterMeasurement));
             index = amountIndex;
             pendingDescription = '';
             continue;
@@ -444,10 +596,12 @@ function extractItems(lines, firstTotalIndex) {
       continue;
     }
 
+    if ((itemRegionStarted || measurement) && looksLikeUnparsedItem(line)) unreadableCount += 1;
     pendingDescription = '';
   }
 
-  return items;
+  if (itemRegionStarted && pendingDescription) unreadableCount += 1;
+  return { items, unreadableCount };
 }
 
 export function parseReceiptText(text, options = {}) {
@@ -457,17 +611,22 @@ export function parseReceiptText(text, options = {}) {
   const { date, time, warnings: dateWarnings } = extractDateAndTime(lines, options.fileName, ocrConfidence);
   const merchant = detectMerchant(lines);
   const totals = extractTotals(lines);
-  const items = extractItems(lines, totals.firstTotalIndex);
+  const { items, unreadableCount } = extractItems(lines, totals.firstTotalIndex);
   const itemsSum = roundCurrency(items.reduce((sum, item) => sum + item.total, 0));
   const totalCandidates = unique(totals.candidates.map(candidate => candidate.value));
+  const reconcilingTotals = totals.candidates
+    .filter(candidate => items.length && Math.abs(candidate.value - itemsSum) <= 0.05)
+    .sort((a, b) => b.priority - a.priority);
+  const total = reconcilingTotals.length ? reconcilingTotals[0].value : totals.total;
 
   warnings.push(...dateWarnings);
   if (!merchant) warnings.push('MISSING_MERCHANT');
   if (!date) warnings.push('MISSING_DATE');
-  if (totals.total === null) warnings.push('MISSING_TOTAL');
+  if (total === null) warnings.push('MISSING_TOTAL');
   if (!items.length) warnings.push('NO_ITEMS');
+  if (unreadableCount) warnings.push('UNREADABLE_ITEM_LINES');
   if (totalCandidates.length > 1) warnings.push('COMPETING_TOTALS');
-  if (totals.total !== null && items.length && Math.abs(itemsSum - totals.total) > 0.05) {
+  if (total !== null && items.length && Math.abs(itemsSum - total) > 0.05) {
     warnings.push('TOTAL_MISMATCH');
   }
   if (items.some(item => item.warnings.length)) warnings.push('ITEM_PRICE_MISMATCH');
@@ -477,7 +636,7 @@ export function parseReceiptText(text, options = {}) {
     merchant,
     date,
     time,
-    total: totals.total,
+    total,
     totalCandidates,
     itemsSum,
     items,
@@ -486,6 +645,55 @@ export function parseReceiptText(text, options = {}) {
     ocrConfidence,
     warnings: unique(warnings),
   };
+}
+
+export function scoreReceiptParse(draft) {
+  const value = draft || {};
+  const items = Array.isArray(value.items) ? value.items : [];
+  const warnings = Array.isArray(value.warnings) ? value.warnings : [];
+  const total = parseAmount(value.total);
+  let score = 0;
+  score += String(value.merchant || '').trim() ? 20 : -30;
+  score += isValidDateString(value.date) ? 10 : -15;
+  score += total !== null && total > 0 ? 25 : -30;
+  score += Math.min(items.length, 50) * 2;
+  if (!items.length) score -= 25;
+  if (total !== null && total > 0 && items.length) {
+    const difference = Math.abs((Number(value.itemsSum) || 0) - total);
+    score += difference <= 0.05 ? 120 : -Math.min(100, 20 + difference);
+  }
+  const penalties = {
+    MISSING_MERCHANT: 10,
+    MISSING_DATE: 5,
+    MISSING_TOTAL: 10,
+    NO_ITEMS: 20,
+    UNREADABLE_ITEM_LINES: 18,
+    COMPETING_TOTALS: 4,
+    TOTAL_MISMATCH: 20,
+    ITEM_PRICE_MISMATCH: 6,
+    LOW_OCR_CONFIDENCE: 8,
+  };
+  warnings.forEach(code => {
+    score -= penalties[code] || 0;
+  });
+  if (typeof value.ocrConfidence === 'number') {
+    score += Math.max(0, Math.min(100, value.ocrConfidence)) / 5;
+  }
+  return score;
+}
+
+export function selectBestReceiptParseIndex(drafts) {
+  if (!Array.isArray(drafts) || !drafts.length) return -1;
+  let bestIndex = 0;
+  let bestScore = scoreReceiptParse(drafts[0]);
+  for (let index = 1; index < drafts.length; index += 1) {
+    const score = scoreReceiptParse(drafts[index]);
+    if (score > bestScore) {
+      bestIndex = index;
+      bestScore = score;
+    }
+  }
+  return bestIndex;
 }
 
 export function normalizeProductName(description) {

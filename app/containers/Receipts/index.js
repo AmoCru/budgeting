@@ -8,7 +8,12 @@ import type { Receipt } from 'modules/receipts';
 import { categoriesById, inflowCategories } from 'modules/defaults';
 import { injectAsyncReducers } from 'store';
 import { extractReceiptText } from 'utils/receiptOcr';
-import { parseReceiptText, summarizeReceipts, validateReceiptDraft } from 'utils/receiptUtils';
+import {
+  parseReceiptText,
+  selectBestReceiptParseIndex,
+  summarizeReceipts,
+  validateReceiptDraft,
+} from 'utils/receiptUtils';
 import formatAmount from 'utils/formatAmount';
 import { getMonthLabel } from 'utils/agenda';
 import { t } from 'utils/i18n';
@@ -94,7 +99,8 @@ class Receipts extends React.Component<ReceiptsProps, ReceiptsState> {
       return `${t('Rendering PDF page')} ${progress.pageNumber}/${progress.pageCount}`;
     }
     if (progress.status === 'ocr-page') {
-      return `${t('Reading page')} ${progress.pageNumber}/${progress.pageCount}`;
+      const pass = progress.passCount ? `, ${t('OCR pass')} ${progress.passNumber}/${progress.passCount}` : '';
+      return `${t('Reading page')} ${progress.pageNumber}/${progress.pageCount}${pass}`;
     }
     if (progress.status === 'image-preprocessing') return t('Preparing image...');
     return t('OCR in progress...');
@@ -124,6 +130,12 @@ class Receipts extends React.Component<ReceiptsProps, ReceiptsState> {
         return t('Total not detected; please enter it.');
       case 'NO_ITEMS':
         return t('No product lines detected; please add them manually.');
+      case 'UNREADABLE_ITEM_LINES':
+        return t('Some product lines could not be read; please add or correct them.');
+      case 'LOW_RESOLUTION_IMAGE':
+        return t('Low-resolution image; check every extracted value.');
+      case 'OCR_PASS_FAILED':
+        return t('One OCR pass failed; review the available result carefully.');
       case 'COMPETING_TOTALS':
         return `${t('Several totals were detected:')} ${draft.totalCandidates
           .map(value => this.formatCurrency(value))
@@ -179,16 +191,22 @@ class Receipts extends React.Component<ReceiptsProps, ReceiptsState> {
       const result = await extractReceiptText(file, progress => {
         this.setState({ progress: progress.progress || 0, status: this.getProgressLabel(progress) });
       });
-      const parsed = parseReceiptText(result.text, {
-        fileName: file.name,
-        ocrConfidence: result.confidence,
-      });
-      if (result.truncated && !parsed.warnings.includes('PDF_PAGES_TRUNCATED')) {
-        parsed.warnings.push('PDF_PAGES_TRUNCATED');
-      }
+      const ocrCandidates = result.candidates && result.candidates.length ? result.candidates : [result];
+      const parsedCandidates = ocrCandidates.map(candidate =>
+        parseReceiptText(candidate.text, {
+          fileName: file.name,
+          ocrConfidence: candidate.confidence,
+        })
+      );
+      const selectedIndex = selectBestReceiptParseIndex(parsedCandidates);
+      const safeIndex = selectedIndex >= 0 ? selectedIndex : 0;
+      const parsed = parsedCandidates[safeIndex];
+      if (result.truncated) parsed.warnings.push('PDF_PAGES_TRUNCATED');
+      parsed.warnings.push(...(result.warnings || []));
+      parsed.warnings = parsed.warnings.filter((value, index, values) => values.indexOf(value) === index);
       this.setState({
         draft: this.withReviewIds(parsed),
-        rawText: result.text,
+        rawText: ocrCandidates[safeIndex].text,
         isProcessing: false,
         progress: 1,
         status: '',

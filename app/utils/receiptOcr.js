@@ -11,9 +11,14 @@ export const OCR_ASSETS = {
 
 const MAX_FILE_SIZE = 10 * 1024 * 1024;
 const MAX_PDF_PAGES = 5;
+const LOW_RESOLUTION_WIDTH = 600;
 const IMAGE_EXTENSIONS = ['png', 'jpg', 'jpeg', 'webp'];
 const IMAGE_MIME_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
 const scriptPromises = {};
+
+function unique(values) {
+  return values.filter((value, index) => values.indexOf(value) === index);
+}
 
 function loadScript(src, globalName) {
   if (typeof window === 'undefined') return Promise.reject(new Error('BROWSER_REQUIRED'));
@@ -48,23 +53,108 @@ function readAsArrayBuffer(file) {
   });
 }
 
+function enhanceCanvas(source) {
+  try {
+    const { width, height } = source;
+    const context = source.getContext('2d');
+    if (!context || !width || !height) return source;
+    const imageData = context.getImageData(0, 0, width, height);
+    const pixels = imageData.data;
+    const count = width * height;
+    const gray = new Uint8ClampedArray(count);
+    const histogram = new Array(256).fill(0);
+
+    for (let index = 0; index < count; index += 1) {
+      const offset = index * 4;
+      const value = Math.round(pixels[offset] * 0.299 + pixels[offset + 1] * 0.587 + pixels[offset + 2] * 0.114);
+      gray[index] = value;
+      histogram[value] += 1;
+    }
+
+    let low = 0;
+    let high = 255;
+    let accumulated = 0;
+    for (let value = 0; value < 256; value += 1) {
+      accumulated += histogram[value];
+      if (accumulated >= count * 0.01) {
+        low = value;
+        break;
+      }
+    }
+    accumulated = 0;
+    for (let value = 255; value >= 0; value -= 1) {
+      accumulated += histogram[value];
+      if (accumulated >= count * 0.01) {
+        high = value;
+        break;
+      }
+    }
+
+    const range = Math.max(1, high - low);
+    const contrasted = new Uint8ClampedArray(count);
+    for (let index = 0; index < count; index += 1) {
+      contrasted[index] = Math.round(((gray[index] - low) * 255) / range);
+    }
+
+    const output = context.createImageData(width, height);
+    const outputPixels = output.data;
+    for (let y = 0; y < height; y += 1) {
+      for (let x = 0; x < width; x += 1) {
+        const index = y * width + x;
+        let value = contrasted[index];
+        if (x > 0 && x < width - 1 && y > 0 && y < height - 1) {
+          value = Math.round(
+            contrasted[index] * 1.35 -
+              (contrasted[index - 1] + contrasted[index + 1] + contrasted[index - width] + contrasted[index + width]) *
+                0.0875
+          );
+        }
+        const offset = index * 4;
+        outputPixels[offset] = value;
+        outputPixels[offset + 1] = value;
+        outputPixels[offset + 2] = value;
+        outputPixels[offset + 3] = 255;
+      }
+    }
+
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    const outputContext = canvas.getContext('2d');
+    if (!outputContext) return source;
+    outputContext.putImageData(output, 0, 0);
+    return canvas;
+  } catch (error) {
+    // The unenhanced canvas remains usable when pixel processing is unavailable.
+    return source;
+  }
+}
+
 function upscaleImage(file) {
   return new Promise((resolve, reject) => {
     const url = URL.createObjectURL(file);
     const image = new Image();
     image.onload = () => {
       try {
-        let scale = Math.min(6, Math.max(1, 1000 / image.naturalWidth));
-        if (image.naturalHeight * scale > 12000) scale = 12000 / image.naturalHeight;
+        const sourceWidth = image.naturalWidth || 1;
+        const sourceHeight = image.naturalHeight || 1;
+        let scale = Math.min(6, Math.max(1, 1000 / sourceWidth));
+        if (sourceHeight * scale > 12000) scale = 12000 / sourceHeight;
         const canvas = document.createElement('canvas');
-        canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
-        canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+        canvas.width = Math.max(1, Math.round(sourceWidth * scale));
+        canvas.height = Math.max(1, Math.round(sourceHeight * scale));
         const context = canvas.getContext('2d');
+        if (!context) throw new Error('IMAGE_PREPROCESSING_FAILED');
         context.imageSmoothingEnabled = true;
         context.imageSmoothingQuality = 'high';
         context.drawImage(image, 0, 0, canvas.width, canvas.height);
         URL.revokeObjectURL(url);
-        resolve(canvas);
+        resolve({
+          page: canvas,
+          enhancedPage: enhanceCanvas(canvas),
+          sourceWidth: image.naturalWidth,
+          sourceHeight: image.naturalHeight,
+        });
       } catch (error) {
         URL.revokeObjectURL(url);
         reject(new Error('IMAGE_PREPROCESSING_FAILED'));
@@ -109,47 +199,93 @@ async function renderPdfPages(file, onProgress) {
   return { pages, truncated };
 }
 
-async function recognizePages(pages, onProgress) {
+export async function recognizePages(primaryPages, secondaryPages, onProgress) {
   const Tesseract = await loadScript(OCR_ASSETS.tesseractScript, 'Tesseract');
+  const psm = Tesseract.PSM || {};
+  const passes = [
+    {
+      pages: primaryPages,
+      pageSegMode: typeof psm.SINGLE_BLOCK === 'undefined' ? 6 : psm.SINGLE_BLOCK,
+    },
+    {
+      pages: secondaryPages,
+      pageSegMode: typeof psm.SPARSE_TEXT === 'undefined' ? 11 : psm.SPARSE_TEXT,
+    },
+  ];
+  const candidates = [];
+  const warnings = [];
   let worker;
-  const texts = [];
-  const confidences = [];
+  let firstError = null;
+  let activePassIndex = 0;
+  let activePageIndex = 0;
 
-  try {
-    worker = await Tesseract.createWorker('fra', 1, {
-      workerPath: OCR_ASSETS.workerPath,
-      corePath: OCR_ASSETS.corePath,
-      langPath: OCR_ASSETS.langPath,
-      logger: message => {
-        if (!message) return;
-        onProgress({
-          status: message.status || 'ocr',
-          progress: typeof message.progress === 'number' ? message.progress : 0,
-        });
-      },
-    });
-
-    for (let index = 0; index < pages.length; index += 1) {
+  worker = await Tesseract.createWorker('fra', 1, {
+    workerPath: OCR_ASSETS.workerPath,
+    corePath: OCR_ASSETS.corePath,
+    langPath: OCR_ASSETS.langPath,
+    logger: message => {
+      if (!message) return;
+      const pageCount = Math.max(1, passes[activePassIndex].pages.length);
+      const pageProgress = typeof message.progress === 'number' ? message.progress : 0;
+      const progress = (activePassIndex + (activePageIndex + pageProgress) / pageCount) / passes.length;
       onProgress({
-        status: 'ocr-page',
-        progress: index / pages.length,
-        pageNumber: index + 1,
-        pageCount: pages.length,
+        status: message.status || 'ocr',
+        progress: Math.max(0, Math.min(1, progress)),
+        pageNumber: activePageIndex + 1,
+        pageCount,
+        passNumber: activePassIndex + 1,
+        passCount: passes.length,
       });
-      // A Tesseract worker processes one recognition job at a time.
+    },
+  });
+
+  for (let passIndex = 0; passIndex < passes.length; passIndex += 1) {
+    activePassIndex = passIndex;
+    const pass = passes[passIndex];
+    const texts = [];
+    const confidences = [];
+    try {
+      // A single worker is reused, while layout and image preprocessing vary by pass.
       // eslint-disable-next-line no-await-in-loop
-      const result = await worker.recognize(pages[index]);
-      texts.push(result.data.text || '');
-      if (typeof result.data.confidence === 'number') confidences.push(result.data.confidence);
+      await worker.setParameters({
+        tessedit_pageseg_mode: pass.pageSegMode,
+        preserve_interword_spaces: '1',
+      });
+      for (let index = 0; index < pass.pages.length; index += 1) {
+        activePageIndex = index;
+        const pageCount = Math.max(1, pass.pages.length);
+        onProgress({
+          status: 'ocr-page',
+          progress: (passIndex + index / pageCount) / passes.length,
+          pageNumber: index + 1,
+          pageCount,
+          passNumber: passIndex + 1,
+          passCount: passes.length,
+        });
+        // A Tesseract worker processes one recognition job at a time.
+        // eslint-disable-next-line no-await-in-loop
+        const result = await worker.recognize(pass.pages[index]);
+        texts.push(result.data.text || '');
+        if (typeof result.data.confidence === 'number') confidences.push(result.data.confidence);
+      }
+      candidates.push({
+        text: texts.join('\n\n').trim(),
+        confidence: confidences.length ? confidences.reduce((sum, value) => sum + value, 0) / confidences.length : null,
+        pageSegMode: pass.pageSegMode,
+      });
+    } catch (error) {
+      warnings.push('OCR_PASS_FAILED');
+      if (!firstError) firstError = error;
     }
-  } finally {
-    if (worker) await worker.terminate();
   }
 
-  return {
-    text: texts.join('\n\n').trim(),
-    confidence: confidences.length ? confidences.reduce((sum, value) => sum + value, 0) / confidences.length : null,
-  };
+  try {
+    if (worker) await worker.terminate();
+  } catch (error) {
+    if (!firstError) firstError = error;
+  }
+  if (!candidates.length) throw firstError || new Error('OCR_LIBRARY_UNAVAILABLE');
+  return { candidates, warnings: unique(warnings) };
 }
 
 export async function extractReceiptText(file, progressCallback = () => {}) {
@@ -165,16 +301,36 @@ export async function extractReceiptText(file, progressCallback = () => {}) {
 
   if (!isPdf && !isImage) throw new Error('UNSUPPORTED_FILE');
 
-  let pages;
-  let truncated = false;
+  let primaryPages;
+  let secondaryPages;
+  let wasTruncated = false;
+  let imageWidth = null;
+  let imageHeight = null;
+  const warnings = [];
   if (isPdf) {
     const rendered = await renderPdfPages(file, progressCallback);
-    ({ pages, truncated } = rendered);
+    primaryPages = rendered.pages;
+    secondaryPages = rendered.pages;
+    wasTruncated = rendered.truncated;
   } else {
     progressCallback({ status: 'image-preprocessing', progress: 0 });
-    pages = [await upscaleImage(file)];
+    const prepared = await upscaleImage(file);
+    primaryPages = [prepared.enhancedPage];
+    secondaryPages = [prepared.page];
+    imageWidth = prepared.sourceWidth;
+    imageHeight = prepared.sourceHeight;
+    if (imageWidth && imageWidth < LOW_RESOLUTION_WIDTH) warnings.push('LOW_RESOLUTION_IMAGE');
   }
 
-  const result = await recognizePages(pages, progressCallback);
-  return { ...result, truncated };
+  if (!primaryPages.length) throw new Error('IMAGE_READ_FAILED');
+  const result = await recognizePages(primaryPages, secondaryPages, progressCallback);
+  warnings.push(...result.warnings);
+  return {
+    ...result.candidates[0],
+    candidates: result.candidates,
+    truncated: wasTruncated,
+    sourceWidth: imageWidth,
+    sourceHeight: imageHeight,
+    warnings: unique(warnings),
+  };
 }
