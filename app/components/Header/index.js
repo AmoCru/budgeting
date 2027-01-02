@@ -21,6 +21,7 @@ export default () => (
     <nav className={styles.nav} aria-label={t('Main navigation')}>
       <NavLink to="/budget" label={t('Agenda')} styles={styles} />
       <NavLink to="/reports" label={t('Reports')} styles={styles} />
+      <NavLink to="/receipts" label={t('Receipts')} styles={styles} />
       <NavLink to="/settings" label={t('Settings')} styles={styles} />
     </nav>
     <OnIdle>
