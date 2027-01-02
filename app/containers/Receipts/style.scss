@@ -41,8 +41,25 @@
   font-size: 0.9rem;
 }
 
+.filePickers {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.filePicker {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 6px;
+  color: $mediumgray;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
 .fileInput {
   display: block;
+  min-width: 0;
   width: 100%;
   padding: 14px;
   border: 1px dashed $primary;
@@ -530,6 +547,10 @@
 @media only screen and (max-width: $screen-small) {
   .card {
     padding: 16px;
+  }
+
+  .filePickers {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .receiptFields {

@@ -144,8 +144,10 @@ const frenchTranslations = {
   'No usable PDF text layer was found; OCR was used. Check every extracted value.':
     'Aucune couche de texte PDF exploitable n’a été trouvée ; la reconnaissance OCR a été utilisée. Vérifiez chaque valeur extraite.',
   'Only the first five PDF pages were processed.': 'Seules les cinq premières pages du PDF ont été traitées.',
+  'PDF file (text or scan)': 'Fichier PDF (texte ou scan)',
   'Paste receipt text instead': 'Coller le texte du ticket à la place',
   'Paste the receipt text first.': 'Collez d’abord le texte du ticket.',
+  'Photo (PNG, JPEG or WebP)': 'Photo (PNG, JPEG ou WebP)',
   'Preparing image...': 'Préparation de l’image...',
   'Preparing receipt...': 'Préparation du ticket...',
   Product: 'Produit',
@@ -159,7 +161,6 @@ const frenchTranslations = {
   'Receipt extraction failed. Check the file or paste the receipt text below.':
     'Échec de l’extraction du ticket. Vérifiez le fichier ou collez le texte du ticket ci-dessous.',
   'Receipt extraction requires a browser.': 'L’extraction de tickets nécessite un navigateur.',
-  'Receipt file': 'Fichier du ticket',
   'Receipt saved:': 'Ticket enregistré :',
   'Receipt total': 'Total du ticket',
   'Recent receipts': 'Tickets récents',
